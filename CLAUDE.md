@@ -8,24 +8,30 @@ Genel kurallar: arayüz https://rules.speys.site/ui.md, teknik https://rules.spe
 
 ## Hesaba bağlı değil (Selim, 9 Aralık 2026)
 
-Speys'teki gibi Encore + Supabase, ama şimdilik yalnız yerelde: Encore Cloud'a bağlı değil (`encore.app`'te `"id": ""`),
-Supabase Docker'da (`backend/supabase/config.toml`, proje adı `ayware`). Bulut hesapları açılacağı gün Ayware adına
+Speys'teki gibi Encore + Supabase. Encore Cloud'a bağlı değil (`encore.app`'te `"id": ""`), Encore yerelde çalışır.
+Veritabanı 9 Aralık 2026 akşamından beri bulut Supabase (Selim: "yerel değil, direkt Supabase'e yazalım"); yerel
+Docker Supabase (`backend/supabase/config.toml`, proje adı `ayware`) yedek olarak duruyor. Bulut hesapları açılacağı gün Ayware adına
 açılır, Speys yönetici olarak eklenir (plan: sonradan devretmek çok zor).
 
 ## Çalıştırma
 
 ```
-cd "/Users/umut/Projeler/Speys Ltd./apps/ayware/backend"
-bun install
-bun run dev        # Supabase'i gerekirse başlatır, migration'ları uygular, Encore'u 8010'da açar
+cd "/Users/umut/Projeler/Speys Ltd./apps/ayware"
+bun run dev        # Supabase'e bağlanır, Encore'u 8010'da açar
 ```
 
-- `bun run db:start` / `db:stop` / `db:reset` (`scripts/db.ts`). Supabase portları 544xx (API 54421, Postgres 54422,
+- Komutlar hem `apps/ayware`'de (kök `package.json`, Selim 9 Aralık 2026: "backend'e girmek gerekmesin") hem
+  `backend/`'de çalışır; bağımlılıklar `backend/`'de (`bun install` orada).
+
+- **Bulut Supabase:** `backend/.env`'de elle `SupabaseUrl`, `SupabaseServiceKey`, `DATABASE_URL` (pooler) varsa
+  `bun run dev` Docker'a dokunmaz, Encore'un secret'larını bu değerlerle yazar (`scripts/local-db.ts` → `cloudDb()`),
+  bekleyen migration'ları yalnız listeler: uygulamak ayrı adım, `bun run migrate --apply`. Bu modda `db:*` komutları
+  kapalı (yerel adres `.env`'deki bulut değerlerini ezmesin). Yerele dönmek: o üç satırı sil.
+- Yerel Supabase: `bun run db:start` / `db:stop` / `db:reset` (`scripts/db.ts`). Supabase portları 544xx (API 54421, Postgres 54422,
   Studio 54423): Supabase'in varsayılanlarıyla (543xx) çakışmasın diye.
 - `scripts/local-db.ts` `backend/.secrets.local.cue`'yu (Encore'un yerel secret'ları) ve `backend/.env`'i
   (`DATABASE_URL`) yazar; ikisi de git'e girmez. `FirebaseProjectId` elle oraya yazılır, betik ona dokunmaz.
-  Boşken giriş isteyen her uç `unavailable` döner. `bun run dev` `.env`'i yerel adresle yeniden yazar: bulut
-  veritabanına migration için `DATABASE_URL`'i komutun başında ver.
+  Boşken giriş isteyen her uç `unavailable` döner. Yerel modda `bun run dev` `.env`'i yerel adresle yeniden yazar.
 - `bun run test`: `lib/` testleri (vitest).
 - Encore CLI 1.57.9; güvenlik güncellemesi 1.58.12 var (CLI ortak, Speys'i de etkiler; güncellemek Selim'de).
 

@@ -5,7 +5,8 @@
  *   bun run migrate            list the pending ones (dry run)
  *   bun run migrate --apply    apply them
  *
- * Database: `DATABASE_URL` in `backend/.env` (the local Supabase writes it there; see scripts/local-db.ts).
+ * Database: `DATABASE_URL` in `backend/.env` (the local Supabase writes it there; for the cloud one it is written by
+ * hand, see `cloudDb()` in scripts/local-db.ts).
  * Each file runs once, in its own transaction, tracked in `public.schema_migrations` with a checksum. A file is never
  * edited after it ran: a change is a new numbered file. An edited file is reported and stops the run.
  *

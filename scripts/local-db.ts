@@ -5,6 +5,7 @@
  *   backend/.secrets.local.cue  Encore's local secrets: SupabaseUrl, SupabaseServiceKey, FirebaseProjectId
  *   backend/.env                DATABASE_URL, for `bun run migrate`
  * Values already set by hand in the secrets file (the Firebase project id) are kept.
+ * When `backend/.env` names a cloud Supabase (`cloudDb()`), `bun run dev` uses that one instead.
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -45,28 +46,87 @@ function readCue(file: string): Record<string, string> {
   return values;
 }
 
-function writeConnection(status: Record<string, string>): void {
-  const kept = readCue(SECRETS_FILE);
-  const serviceKey = status.SECRET_KEY || status.SERVICE_ROLE_KEY;
-  if (!serviceKey) throw new Error("supabase status gave no service key");
+function readEnv(file: string): Record<string, string> {
+  if (!existsSync(file)) return {};
+  const values: Record<string, string> = {};
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    const match = /^\s*([A-Za-z0-9_]+)\s*=\s*"?(.*?)"?\s*$/.exec(line);
+    if (match) values[match[1]] = match[2];
+  }
+  return values;
+}
 
+export interface CloudDb {
+  url: string;
+  serviceKey: string;
+}
+
+/**
+ * The cloud Supabase, when `backend/.env` names one (written by hand, never by these scripts):
+ *   SupabaseUrl=https://<ref>.supabase.co
+ *   SupabaseServiceKey=sb_secret_…
+ *   DATABASE_URL=postgresql://…pooler.supabase.com:5432/postgres   (for `bun run migrate`)
+ * The backend then runs against it and the local Docker database is left alone. Delete the three lines to go back.
+ */
+export function cloudDb(): CloudDb | null {
+  const env = readEnv(ENV_FILE);
+  if (!env.SupabaseUrl) return null;
+  let url: URL;
+  try {
+    url = new URL(env.SupabaseUrl);
+  } catch {
+    console.error(`backend/.env: SupabaseUrl is not an address: ${env.SupabaseUrl}`);
+    process.exit(1);
+  }
+  if (url.hostname === "localhost" || url.hostname === "127.0.0.1") return null;
+  const missing = ["SupabaseServiceKey", "DATABASE_URL"].filter((key) => !env[key]);
+  if (missing.length) {
+    console.error(`backend/.env names a cloud Supabase but has no ${missing.join(", ")}.`);
+    process.exit(1);
+  }
+  // supabase-js wants the project address; the dashboard also shows it with /rest/v1/ on the end.
+  return { url: url.origin, serviceKey: env.SupabaseServiceKey };
+}
+
+/** Encore's local secrets; the Firebase project id set by hand is kept. */
+function writeSecrets(url: string, serviceKey: string, source: string): void {
+  const kept = readCue(SECRETS_FILE);
   const secrets: Record<string, string> = {
-    SupabaseUrl: status.API_URL,
+    SupabaseUrl: url,
     SupabaseServiceKey: serviceKey,
     FirebaseProjectId: kept.FirebaseProjectId ?? "",
   };
-  const cue =
-    "// Encore's local secrets, written by scripts/local-db.ts. Not in git.\n" +
-    "// FirebaseProjectId: the Firebase project the apps sign in with; empty until it exists (sign-in then answers unavailable).\n" +
-    Object.entries(secrets)
-      .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
-      .join("\n") +
-    "\n";
-  writeFileSync(SECRETS_FILE, cue);
+  writeFileSync(
+    SECRETS_FILE,
+    `// Encore's local secrets, written by scripts/local-db.ts (${source}). Not in git.\n` +
+      "// FirebaseProjectId: the Firebase project the apps sign in with; empty until it exists (sign-in then answers unavailable).\n" +
+      Object.entries(secrets)
+        .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+        .join("\n") +
+      "\n",
+  );
+}
+
+/** Points the backend at the cloud Supabase named in `backend/.env`. */
+export function useCloudDb(cloud: CloudDb): void {
+  writeSecrets(cloud.url, cloud.serviceKey, "cloud Supabase from backend/.env");
+}
+
+function writeConnection(status: Record<string, string>): void {
+  const serviceKey = status.SECRET_KEY || status.SERVICE_ROLE_KEY;
+  if (!serviceKey) throw new Error("supabase status gave no service key");
+  writeSecrets(status.API_URL, serviceKey, "local Supabase");
   writeFileSync(ENV_FILE, `# Written by scripts/local-db.ts. Not in git.\nDATABASE_URL=${status.DB_URL}\n`);
 }
 
 export function ensureLocalDb(): Record<string, string> {
+  if (cloudDb()) {
+    // Writing the local addresses would overwrite the cloud ones in backend/.env, and the migration that follows
+    // would go to the cloud database by mistake. Local commands wait until those lines are gone.
+    console.error("backend/.env points at the cloud Supabase; the local database commands are off.");
+    console.error("Delete SupabaseUrl, SupabaseServiceKey and DATABASE_URL there to use the local one again.");
+    process.exit(1);
+  }
   let status = localDbStatus();
   if (!status) {
     console.log("Starting the local Supabase (Docker)…");

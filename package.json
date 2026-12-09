@@ -1,0 +1,13 @@
+{
+  "name": "ayware",
+  "private": true,
+  "description": "Ayware: run the backend from here without entering backend/ (the scripts find it themselves)",
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "db:start": "bun scripts/db.ts start",
+    "db:stop": "bun scripts/db.ts stop",
+    "db:reset": "bun scripts/db.ts reset",
+    "migrate": "bun scripts/migrate.ts",
+    "test": "bun run --cwd backend test"
+  }
+}
