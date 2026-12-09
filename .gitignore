@@ -1,0 +1,17 @@
+node_modules
+.DS_Store
+
+# Encore
+.encore
+encore.gen
+encore.gen.go
+encore.gen.cue
+
+# Local secrets and database address (written by scripts/db.ts)
+.env
+.env.*
+.secrets.local.cue
+
+# Supabase CLI state
+**/supabase/.temp
+**/supabase/.branches

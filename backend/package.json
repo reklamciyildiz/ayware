@@ -1,0 +1,26 @@
+{
+  "name": "@ayware/backend",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Ayware backend: one account system for Ayware's apps, each app in its own schema",
+  "type": "module",
+  "scripts": {
+    "dev": "bun ../scripts/dev.ts",
+    "db:start": "bun ../scripts/db.ts start",
+    "db:stop": "bun ../scripts/db.ts stop",
+    "db:reset": "bun ../scripts/db.ts reset",
+    "migrate": "bun ../scripts/migrate.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "encore.dev": "1.57.9"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "supabase": "3.5.0",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "trustedDependencies": ["supabase"]
+}
