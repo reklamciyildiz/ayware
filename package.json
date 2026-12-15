@@ -8,6 +8,7 @@
     "db:stop": "bun scripts/db.ts stop",
     "db:reset": "bun scripts/db.ts reset",
     "migrate": "bun scripts/migrate.ts",
-    "test": "bun run --cwd backend test"
+    "test": "bun run --cwd backend test",
+    "admin": "bun scripts/admin.ts"
   }
 }

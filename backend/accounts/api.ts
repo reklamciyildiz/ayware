@@ -17,11 +17,13 @@ export interface Me {
   displayName: string | null;
   email: string | null;
   createdAt: string;
+  /** Runs Ayware (the panel). */
+  admin: boolean;
 }
 
 async function loadMe(userID: string): Promise<Me> {
   const { data, error } = await usersTable()
-    .select("id, kind, display_name, email, created_at")
+    .select("id, kind, display_name, email, created_at, role")
     .eq("id", userID)
     .maybeSingle();
   if (error) {
@@ -35,6 +37,7 @@ async function loadMe(userID: string): Promise<Me> {
     displayName: data.display_name,
     email: data.email,
     createdAt: data.created_at,
+    admin: data.role === "admin",
   };
 }
 

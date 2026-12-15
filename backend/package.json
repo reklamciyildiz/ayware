@@ -13,8 +13,9 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@speys/store-purchases": "github:speys-app/store-purchases#v0.1.0",
     "@supabase/supabase-js": "2.120.0",
-    "encore.dev": "1.57.9"
+    "encore.dev": "^1.58.14"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
@@ -22,5 +23,7 @@
     "typescript": "5.9.3",
     "vitest": "3.2.7"
   },
-  "trustedDependencies": ["supabase"]
+  "trustedDependencies": [
+    "supabase"
+  ]
 }

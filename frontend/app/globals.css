@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/*
+ * Ayware's panel: dark (Selim works in dark panels; a light theme can come later as a second set of these values).
+ * The names are Speys Business' (`app-*`, `brand`), so the pages taken from there read the same. One accent: Matemo's
+ * yellow, with dark ink on it.
+ */
+@theme {
+  --color-app-bg: #121215;
+  --color-app-surface: #1a1a1f;
+  --color-app-surface-muted: #26262c;
+  --color-app-border: #2f2f36;
+  --color-app-text: #ececf1;
+  --color-app-muted: #8f8f9a;
+  --color-brand: #f2c14e;
+  --color-brand-ink: #1c1606;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--color-app-bg);
+  color: var(--color-app-text);
+}
+
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Pupils' cards (`app/school/pupils`): drawn only on paper. On screen the passwords are in the window; printing shows
+ * the cards alone, black on white, six to a page, cut along the dashed lines.
+ */
+.print-cards {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff;
+    color: #000;
+    min-height: 0;
+  }
+  body > *:not(.print-cards) {
+    display: none !important;
+  }
+  .print-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .print-card {
+    break-inside: avoid;
+    border: 1px dashed #999;
+    padding: 9mm 8mm;
+    height: 84mm;
+    box-sizing: border-box;
+  }
+  .print-card-school {
+    font-size: 10pt;
+    color: #555;
+  }
+  .print-card-name {
+    margin-top: 2mm;
+    font-size: 16pt;
+    font-weight: 800;
+  }
+  .print-card-name span {
+    font-weight: 500;
+    color: #555;
+  }
+  .print-card dl {
+    margin-top: 6mm;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2.5mm 6mm;
+    align-items: baseline;
+  }
+  .print-card dt {
+    font-size: 10pt;
+    color: #555;
+  }
+  .print-card dd {
+    margin: 0;
+    font-size: 18pt;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+}

@@ -1,6 +1,7 @@
 import { api, APIError } from "encore.dev/api";
 import { requireCaller } from "../lib/auth";
-import { matemoDb } from "./db";
+import { summarize } from "../lib/progress-summary";
+import { matemoDb, usersTable } from "./db";
 
 /** A child's state is the app's local records; this is far above what the app keeps today. */
 const MAX_STATE_BYTES = 512 * 1024;
@@ -42,10 +43,17 @@ function failed(what: string, error: unknown): never {
   throw APIError.internal(`${what}_failed`);
 }
 
-/** Only personal accounts (a parent's) hold children; school pupils come with the school panel. */
+/** Only a parent's account (kind `personal`) adds, renames and removes children. */
 function parent() {
   const auth = requireCaller();
   if (auth.kind !== "personal") throw APIError.permissionDenied("personal_account_required");
+  return auth;
+}
+
+/** A parent or a school pupil: the child's progress is read and saved by whoever holds the child. */
+function holder() {
+  const auth = requireCaller();
+  if (auth.kind !== "personal" && auth.kind !== "school") throw APIError.permissionDenied("account_not_allowed");
   return auth;
 }
 
@@ -58,16 +66,28 @@ interface ChildList {
 export const listChildren = api(
   { expose: true, auth: true, method: "GET", path: "/matemo/children" },
   async (): Promise<ChildList> => {
-    const { userID } = parent();
+    const { userID, kind } = holder();
     const { data, error } = await matemoDb()
       .from("children")
       .select(CHILD_COLUMNS)
       .eq("user_id", userID)
       .order("created_at");
     if (error) failed("list_children", error);
-    return { children: (data as ChildRow[]).map(toChild) };
+    const rows = data as ChildRow[];
+    // A school pupil is its own one child: made here at its first sign-in, named as the school knows the pupil.
+    if (kind === "school" && rows.length === 0) return { children: [await openPupilChild(userID)] };
+    return { children: rows.map(toChild) };
   },
 );
+
+async function openPupilChild(userID: string): Promise<Child> {
+  const { data: user, error: userError } = await usersTable().select("display_name").eq("id", userID).maybeSingle();
+  if (userError) failed("read_pupil", userError);
+  const name = ((user as { display_name: string | null } | null)?.display_name ?? "").trim().slice(0, 40) || "Öğrenci";
+  const { data, error } = await matemoDb().from("children").insert({ user_id: userID, name }).select(CHILD_COLUMNS).single();
+  if (error) failed("create_pupil_child", error);
+  return toChild(data as ChildRow);
+}
 
 interface CreateChildParams {
   name: string;
@@ -141,7 +161,7 @@ export interface ChildState {
 export const getChildState = api(
   { expose: true, auth: true, method: "GET", path: "/matemo/children/:id/state" },
   async ({ id }: ChildIdParams): Promise<ChildState> => {
-    const { userID } = parent();
+    const { userID } = holder();
     const { data, error } = await matemoDb()
       .from("children")
       .select("id, child_states(state, version, updated_at)")
@@ -176,7 +196,7 @@ export interface SaveChildStateResponse {
 export const saveChildState = api(
   { expose: true, auth: true, method: "PUT", path: "/matemo/children/:id/state" },
   async ({ id, state, baseVersion }: SaveChildStateParams): Promise<SaveChildStateResponse> => {
-    const { userID } = parent();
+    const { userID } = holder();
     if (state === null || typeof state !== "object" || Array.isArray(state)) throw APIError.invalidArgument("invalid_state");
     if (Buffer.byteLength(JSON.stringify(state)) > MAX_STATE_BYTES) throw APIError.resourceExhausted("state_too_large");
     if (!Number.isInteger(baseVersion) || baseVersion < 0) throw APIError.invalidArgument("invalid_base_version");
@@ -186,6 +206,7 @@ export const saveChildState = api(
       p_child_id: id,
       p_base_version: baseVersion,
       p_state: state,
+      p_summary: summarize(state),
     });
     if (error?.code === "P0002") throw APIError.notFound("child_not_found");
     if (error) failed("save_state", error);

@@ -11,7 +11,14 @@ encore.gen.cue
 .env
 .env.*
 .secrets.local.cue
+# Firebase service account keys downloaded from the console (the key goes into .secrets.local.cue)
+*-firebase-adminsdk-*.json
 
 # Supabase CLI state
 **/supabase/.temp
 **/supabase/.branches
+
+# The panel (frontend/): Next's build and type files
+.next
+next-env.d.ts
+*.tsbuildinfo

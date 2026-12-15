@@ -11,3 +11,13 @@ let client: SupabaseClient | null = null;
 export function matemoDb() {
   return (client ??= createServiceClient(supabaseUrl(), supabaseServiceKey())).schema("matemo");
 }
+
+/** `public.users`: a school pupil's name is read from here. */
+export function usersTable() {
+  return (client ??= createServiceClient(supabaseUrl(), supabaseServiceKey())).from("users");
+}
+
+/** The `schools` schema: a pupil's school and class decide which assignments it sees (`assignments.ts`). */
+export function schoolsDb() {
+  return (client ??= createServiceClient(supabaseUrl(), supabaseServiceKey())).schema("schools");
+}

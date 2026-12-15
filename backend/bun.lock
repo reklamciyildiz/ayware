@@ -5,6 +5,7 @@
     "": {
       "name": "@ayware/backend",
       "dependencies": {
+        "@speys/store-purchases": "github:speys-app/store-purchases#v0.1.0",
         "@supabase/supabase-js": "2.120.0",
         "encore.dev": "1.57.9",
       },
@@ -133,6 +134,8 @@
     "@rollup/rollup-win32-x64-gnu": ["@rollup/rollup-win32-x64-gnu@4.70.1", "", { "os": "win32", "cpu": "x64" }, "sha512-bR2z83N5FeCDRw7F8kLymqm3O/NGCSPsx+3xMhXSrDzmyE2d1L7b51lfxQHA1OCmdl57OzjrofqC2CEA01YQ7A=="],
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.70.1", "", { "os": "win32", "cpu": "x64" }, "sha512-688O6YB+7erMty9izVvmcia1d4qxQ0y2C9a6QWR0RXg0RJyRH9Z6U4n9j/UgP1MGs8RNZk6x3KYko0l9NSuXyQ=="],
+
+    "@speys/store-purchases": ["@speys/store-purchases@github:speys-app/store-purchases#ecb7c16", {}, "speys-app-store-purchases-ecb7c16", "sha512-w46SIbNuO4K5NjnUMtAAqYjRw9eIBpv9s5c4CZE9I/XrbZlYf+GYSvBN73Q54pf0asAdLU9t4TtT7MbUE5K3MQ=="],
 
     "@supabase/auth-js": ["@supabase/auth-js@2.120.0", "", { "dependencies": { "tslib": "2.8.1" } }, "sha512-gORJ9uYl2pmREaLi54wGWeFisPibvbYPEzMrzH1DKbdGBDiDRJ1Us0nVGkwCBQ9xt24ETD5TO+3tjKHaVNd2Gg=="],
 

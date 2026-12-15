@@ -2,8 +2,8 @@
 /**
  * Applies the services' SQL migrations (`backend/<service>/migrations/*.up.sql`), as Speys does.
  *
- *   bun run migrate            list the pending ones (dry run)
- *   bun run migrate --apply    apply them
+ *   bun run migrate              apply the pending ones, as Speys' `bun run migrate` does (Selim, 10 December 2026)
+ *   bun run migrate --dry-run    only list them
  *
  * Database: `DATABASE_URL` in `backend/.env` (the local Supabase writes it there; for the cloud one it is written by
  * hand, see `cloudDb()` in scripts/local-db.ts).
@@ -77,7 +77,8 @@ function collect(): Migration[] {
   });
 }
 
-const apply = process.argv.includes("--apply");
+// `--apply` is still accepted (the old way to say it); only `--dry-run` holds back.
+const apply = !process.argv.includes("--dry-run");
 const sql = new SQL(databaseUrl());
 
 try {
@@ -102,7 +103,7 @@ try {
   if (!pending.length) {
     console.log("Database is up to date.");
   } else if (!apply) {
-    console.log("Pending (run with --apply):");
+    console.log("Pending (run without --dry-run to apply):");
     for (const m of pending) console.log(`  ${m.service}/${m.filename}`);
   } else {
     for (const m of pending) {

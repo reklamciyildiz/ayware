@@ -18,6 +18,8 @@ export interface AccountAuthData {
   /** `public.users.id`. */
   userID: string;
   kind: "personal" | "school";
+  /** Runs Ayware: the panel and `/admin/...` (`public.users.role`). Up to `CACHE_MS` late after a change. */
+  admin: boolean;
 }
 
 /**
@@ -47,13 +49,13 @@ async function verify(token: string): Promise<AuthIdentity> {
 
 /** Finds the account of a verified identity, opening it on first use. */
 async function findOrOpen(identity: AuthIdentity): Promise<AccountAuthData> {
-  const find = () => usersTable().select("id, kind").eq("auth_id", identity.authId).maybeSingle();
+  const find = () => usersTable().select("id, kind, role").eq("auth_id", identity.authId).maybeSingle();
 
   let { data, error } = await find();
   if (!data && !error) {
     const opened = await usersTable()
       .insert({ auth_id: identity.authId, email: identity.email, display_name: identity.name })
-      .select("id, kind")
+      .select("id, kind, role")
       .single();
     // Another request opened the same account a moment ago: use that one.
     ({ data, error } = opened.error?.code === PG_UNIQUE_VIOLATION ? await find() : opened);
@@ -62,7 +64,7 @@ async function findOrOpen(identity: AuthIdentity): Promise<AccountAuthData> {
     console.error("[auth] account lookup failed:", error);
     throw APIError.unavailable("auth_unavailable");
   }
-  return { userID: data.id, kind: data.kind };
+  return { userID: data.id, kind: data.kind, admin: data.role === "admin" };
 }
 
 export const auth = authHandler<AuthParams, AccountAuthData>(async ({ authorization }) => {

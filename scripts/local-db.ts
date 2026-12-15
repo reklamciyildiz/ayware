@@ -2,12 +2,15 @@
  * The local Supabase (Docker, `backend/supabase/config.toml`), tied to no account.
  *
  * `ensureLocalDb()` starts it when it isn't running, then writes what the backend needs to reach it:
- *   backend/.secrets.local.cue  Encore's local secrets: SupabaseUrl, SupabaseServiceKey, FirebaseProjectId
+ *   backend/.secrets.local.cue  Encore's local secrets: SupabaseUrl, SupabaseServiceKey, FirebaseProjectId,
+ *                              FirebaseServiceAccount, and the purchases service's (PurchasesAdminKey,
+ *                              PlayServiceAccount, PlayNotificationToken)
  *   backend/.env                DATABASE_URL, for `bun run migrate`
- * Values already set by hand in the secrets file (the Firebase project id) are kept.
+ * Values already set by hand in the secrets file (the Firebase project id and service account) are kept.
  * When `backend/.env` names a cloud Supabase (`cloudDb()`), `bun run dev` uses that one instead.
  */
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +44,13 @@ function readCue(file: string): Record<string, string> {
   const values: Record<string, string> = {};
   for (const line of readFileSync(file, "utf8").split("\n")) {
     const match = /^\s*([A-Za-z0-9_]+)\s*:\s*"(.*)"\s*$/.exec(line);
-    if (match) values[match[1]] = match[2];
+    if (!match) continue;
+    // Written with JSON.stringify: read back the same way, or a value with quotes (a service account) gets escaped twice.
+    try {
+      values[match[1]] = JSON.parse(`"${match[2]}"`) as string;
+    } catch {
+      values[match[1]] = match[2];
+    }
   }
   return values;
 }
@@ -88,18 +97,26 @@ export function cloudDb(): CloudDb | null {
   return { url: url.origin, serviceKey: env.SupabaseServiceKey };
 }
 
-/** Encore's local secrets; the Firebase project id set by hand is kept. */
+/** Encore's local secrets; the values set by hand (Firebase, Play) are kept, the panel's key is made once. */
 function writeSecrets(url: string, serviceKey: string, source: string): void {
   const kept = readCue(SECRETS_FILE);
   const secrets: Record<string, string> = {
     SupabaseUrl: url,
     SupabaseServiceKey: serviceKey,
     FirebaseProjectId: kept.FirebaseProjectId ?? "",
+    FirebaseServiceAccount: kept.FirebaseServiceAccount ?? "",
+    PurchasesAdminKey: kept.PurchasesAdminKey || randomBytes(24).toString("base64url"),
+    PlayServiceAccount: kept.PlayServiceAccount ?? "",
+    PlayNotificationToken: kept.PlayNotificationToken || randomBytes(18).toString("base64url"),
   };
   writeFileSync(
     SECRETS_FILE,
     `// Encore's local secrets, written by scripts/local-db.ts (${source}). Not in git.\n` +
       "// FirebaseProjectId: the Firebase project the apps sign in with; empty until it exists (sign-in then answers unavailable).\n" +
+      "// FirebaseServiceAccount: that project's service account key (JSON, one line); \"Speys ile giriş\" signs Firebase custom tokens with it.\n" +
+      "// PurchasesAdminKey: what Speys' panel sends to /admin/purchases (X-Admin-Key); made here once, copied into Speys' connection.\n" +
+      "// PlayServiceAccount: the Google Play service account key (JSON, one line) that checks purchases; empty: Play purchases answer store_not_configured.\n" +
+      "// PlayNotificationToken: the secret in Play's Pub/Sub push address (/purchases/<app>/play/<token>).\n" +
       Object.entries(secrets)
         .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
         .join("\n") +

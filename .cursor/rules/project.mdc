@@ -1,0 +1,7 @@
+---
+description: Ayware — bu depoda çalışırken CLAUDE.md
+globs: **/*
+alwaysApply: false
+---
+
+Ayware backend/frontend. Değişiklikten önce bu klasördeki `CLAUDE.md` oku. Cursor Project Rules’ta bu kökün `CLAUDE.md` kuralı **Always** ise kapat; bu dosya glob ile yeterli.
