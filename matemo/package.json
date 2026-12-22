@@ -1,7 +1,7 @@
 {
   "name": "@ayware/matemo",
   "private": true,
-  "version": "2.1.8",
+  "version": "2.1.9",
   "description": "Matematik Macerası: math games for grades 1-8, rewritten as a Capacitor app.",
   "scripts": {
     "dev": "bun scripts/dev.ts",

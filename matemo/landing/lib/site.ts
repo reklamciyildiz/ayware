@@ -12,7 +12,7 @@ export const WEB_URL = "https://matematik.speys.site";
 export const asset = (file: string) => `${BASE}/${file.replace(/^\//, "")}`;
 
 /**
- * Where parents write (the support page, speys.com.tr/matemo/support: the App Store's support URL). Selim's for now
- * (8 December 2026); a Matemo address of its own replaces it here.
+ * Where parents write (the support page, speys.com.tr/matemo/support: the App Store's support URL). Ayware's, as
+ * in the privacy policy (`frontend/locales/privacy.ts`).
  */
-export const SUPPORT_EMAIL = "selim@speys.app";
+export const SUPPORT_EMAIL = "aywaretechnologies@gmail.com";
