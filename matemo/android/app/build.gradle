@@ -24,8 +24,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // An update to the Kotlin app's listing: its last was version code 30, "1.3.6".
         // (Not "versionCode" + number here: scripts/version.ts, ota.ts and next.config.ts read the first such match.)
-        versionCode 44
-        versionName "2.1.7"
+        versionCode 45
+        versionName "2.1.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
