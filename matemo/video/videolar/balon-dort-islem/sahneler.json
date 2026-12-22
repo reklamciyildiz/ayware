@@ -1,0 +1,14 @@
+{
+  "baslik": "Balon Patlatma: dört işlem, 3'er saniye",
+  "giris": "Veliye reklam (10 Aralık 2026). Kareler son render'dan: 3. sınıf, Gökkuşağı, Rahat tempo, tohum 3; dört balon da doğru patlatıldı. 21,1 saniye, 1080×1920, oyunun kendi sesleri, müzik yok (paylaşırken eklenir).",
+  "sahneler": [
+    [0.0, "0,0 sn", "İlk kare kanca: <em>Balonlar kaçmadan çözebilir misin?</em> Soru şeritte: 651 + 80."],
+    [1.8, "1,0–2,7 sn", "Parmak yükselen yanlış balonları izler, sonra doğruya (731) basar. Parça 3 saniyede boşalır."],
+    [3.2, "2,7–3,9 sn", "Balon patlar, kamera şeride yaklaşır: sonuç ve sorunun kendi sayılarıyla çözüm, <em>Önce 701 sayısına tamamla: 651 + 50 + 30 = 701 + 30 = 731.</em>"],
+    [5.6, "3,9–6,9 sn", "77 − 19, <em>Onluk bozmaca geliyor 😬</em>"],
+    [9.6, "8,2–11,2 sn", "4 × 17, <em>Tabloda yok 🤯</em>"],
+    [13.8, "12,4–15,4 sn", "48 ÷ 8, <em>Son balon. Hızlı! ⏱</em>"],
+    [17.0, "16,0–17,7 sn", "<em>Kaçını patlattın? 👇</em> Son çözüm ekranda donar."],
+    [21.0, "17,7–21,1 sn", "Kapanış: kart küçülüp iner, 3. sınıf ekranları; <em>Zihinden işlem, oyun gibi.</em>, Google Play."]
+  ]
+}

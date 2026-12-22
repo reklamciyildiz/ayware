@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "129407718371",
+    "project_id": "ayware",
+    "storage_bucket": "ayware.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:129407718371:android:ce5b695fa4c5db375186d6",
+        "android_client_info": {
+          "package_name": "com.yigit033.matematikmacarasi"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "129407718371-ohtuc11ti74j176lt33ef10tr3jnscs3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.yigit033.matematikmacarasi",
+            "certificate_hash": "1f56e1f12d08908c8ef4f21c366e75db4706c80e"
+          }
+        },
+        {
+          "client_id": "129407718371-d46mbkts4aclcq8934rs2jtjor50j9cd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBL74y857O4wR6A7JAOCkkbKiastBVd8Dg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "129407718371-d46mbkts4aclcq8934rs2jtjor50j9cd.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "129407718371-1sm30pp08lvd427gbvnh5laduhjqvdbu.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.yigit033.matematikmacarasi"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

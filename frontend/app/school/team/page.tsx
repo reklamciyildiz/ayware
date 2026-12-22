@@ -100,7 +100,7 @@ function TeamPage() {
                 <span className="text-xs font-bold text-app-muted">{t(`roles.${m.role}`)}</span>
               )}
               {canManage && (
-                <button type="button" onClick={() => void removeMember(m)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-red-500">
+                <button type="button" onClick={() => void removeMember(m)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
                   {t("team.remove")}
                 </button>
               )}
@@ -130,7 +130,7 @@ function TeamPage() {
                         });
                       })
                     }
-                    className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-red-500"
+                    className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40"
                   >
                     {t("team.cancelInvite")}
                   </button>

@@ -112,7 +112,7 @@ function AssignmentsPage() {
                 key={a.id}
                 type="button"
                 onClick={() => setSelected(a.id)}
-                className={`block w-full cursor-pointer px-5 py-3.5 text-left ${selected === a.id ? "bg-app-surface-muted/60" : "hover:bg-app-surface-muted/25"}`}
+                className={`block w-full cursor-pointer px-5 py-3.5 text-left ${selected === a.id ? "relative before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-app-text/40 bg-app-surface-muted/50" : "hover:bg-app-surface-muted/25"}`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="min-w-0 truncate text-sm font-bold text-app-text">
@@ -211,7 +211,7 @@ function AssignmentPanel({
       menu={
         <Popover.Root>
           <Popover.Trigger asChild>
-            <button type="button" aria-label={t("more")} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-app-text">
+            <button type="button" aria-label={t("more")} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40">
               <DotsThree size={18} weight="bold" />
             </button>
           </Popover.Trigger>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 108dp adaptive icon canvas. ic_brand_mark is the whole canvas: the picture fills the middle 72dp a launcher always
+     shows, and around it its own edges run on (sides and top continued and softened; at the bottom the picture fades into
+     the blue sky, nothing of the body under it), so a launcher that shows more than 72dp shows no frame (Selim, 9 December 2026). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_brand_mark"
+    android:inset="0dp" />

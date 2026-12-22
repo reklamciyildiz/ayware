@@ -1,0 +1,5 @@
+# Monorepo (17 December 2026): one install for the workspaces in package.json. Isolated: every workspace keeps its own
+# node_modules (symlinks into one store), so Matemo's Capacitor projects (android/capacitor.settings.gradle,
+# ios/App/CapApp-SPM/Package.swift) and its scripts still find `matemo/node_modules/...`.
+[install]
+linker = "isolated"

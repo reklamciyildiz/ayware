@@ -1,10 +1,29 @@
 # Ayware
 
 Ayware Technologies'in backend'i: bütün Ayware uygulamaları için tek hesap sistemi, her uygulamanın verisi kendi
-şemasında (ilk `matemo`). Plan ve kararlar Matemo deposunda: `../matematik-macerasi/docs/selim/ayware-hesap-plani.md`
+şemasında (ilk `matemo`). Plan ve kararlar Matemo deposunda: `matemo/docs/selim/ayware-hesap-plani.md`
 (8 Aralık 2026, Selim ve Yiğit). İskelet 9 Aralık 2026'da kuruldu.
 
 Genel kurallar: arayüz https://rules.speys.site/ui.md, teknik https://rules.speys.site/system.md. İşten önce oku.
+
+## Monorepo: Matemo `matemo/` altında (17 Aralık 2026)
+
+Ayware'in uygulamaları bu depoda yan yana: `backend/`, `frontend/` (panel), `matemo/` (Matematik Macerası: uygulama,
+landing, android, ios). Matemo git geçmişi olmadan kopyalandı (Selim: "kopyalayalım sadece şu an"); eski klasör
+`../matematik-macerasi` ve Yiğit'in deposu `reklamciyildiz/Matematik-Macerasi` henüz duruyor, iş artık `matemo/`'da.
+Amaç: panel Matemo'nun sayfalarını doğrudan import edip müşteriye göstersin, yönetim tek yerden. Matemo'nun kendi
+kuralları `matemo/CLAUDE.md`. Sırada: `@ayware/matemo` dışa aktarımı, panelde demo sayfası.
+
+**Bun workspace (17 Aralık 2026):** kök `package.json` → `workspaces: backend, frontend, matemo` (adları
+`@ayware/backend`, `@ayware/panel`, `@ayware/matemo`), tek `bun.lock`, `bunfig.toml` → `linker = "isolated"`
+(Capacitor'ın android/ios projeleri `matemo/node_modules/...`'u arıyor; isolated her üyeye kendi bağlantılarını
+verir). Kurulum yalnız kökte `bun install`; üyelerde ayrı `bun.lock` / `package-lock.json` yok. Ortak
+bağımlılıklar bütün üyelerde aynı tam sürüm (Next, React, Firebase, TypeScript, Tailwind, `@types/*`): birinde
+yükseltilen hepsinde. Firebase 12.19.0'da: 13'e geçmek Matemo'nun `@capacitor-firebase/authentication`'ını 9'a
+çıkarmayı istiyor (yerel tarafta bozan değişiklikler), telefonda denenerek ayrı iş. Matemo komutları kökten
+Speys'teki gibi önce komut, sonra ad (`scripts/app.ts`): `bun run ios matemo`, `bun run apk matemo`, `bun run mobile matemo`,
+`bun run ota matemo`, `bun run deploy matemo`, `bun run deploy landing`; ad verilmezse komutu tek uygulama biliyorsa o
+(Selim, 22 Aralık 2026). Geliştirme `bun run dev matemo`. `matemo/`'da eskisi gibi de çalışır.
 
 ## Hesaba bağlı değil (Selim, 9 Aralık 2026)
 
@@ -17,12 +36,18 @@ açılır, Speys yönetici olarak eklenir (plan: sonradan devretmek çok zor).
 
 ```
 cd "/Users/umut/Projeler/Speys Ltd./apps/ayware"
-bun run dev        # Supabase'e bağlanır, Encore'u 8010'da, yönetim panelini (frontend/) 5250'de açar
+bun run dev admin    # backend (Supabase + Encore 8010) ve yönetim paneli (frontend/, 5250); adsız `bun run dev` da bu
+bun run dev matemo   # backend ve Matemo (matemo/frontend, 5150)
+bun run dev landing  # Matemo'nun tanıtım sayfası (matemo/landing, localhost:5150/matemo), backend'siz
+bun run dev backend  # yalnız backend; bun run dev list hepsini sayar
 bun run admin      # yöneticiler; bun run admin <e-posta> [--remove]
 ```
 
+- Backend'e ihtiyacı olan uygulama 8010'da backend yoksa açar, varsa onu kullanır: `admin` ile `matemo` iki
+  terminalde birlikte çalışır (ilk açanı kapatmak backend'i de kapatır). Addan sonra port: `bun run dev matemo 5180`.
+  Ayrıntı `scripts/dev.ts` (Selim, 17 Aralık 2026: "bizdeki gibi").
 - Komutlar hem `apps/ayware`'de (kök `package.json`, Selim 9 Aralık 2026: "backend'e girmek gerekmesin") hem
-  `backend/`'de çalışır; bağımlılıklar `backend/`'de (`bun install` orada).
+  `backend/`'de çalışır; bağımlılıklar kökte tek `bun install` (workspace, yukarıda).
 
 - **Bulut Supabase:** `backend/.env`'de elle `SupabaseUrl`, `SupabaseServiceKey`, `DATABASE_URL` (pooler) varsa
   `bun run dev` Docker'a dokunmaz, Encore'un secret'larını bu değerlerle yazar (`scripts/local-db.ts` → `cloudDb()`),
@@ -78,6 +103,11 @@ bun run admin      # yöneticiler; bun run admin <e-posta> [--remove]
   üzere olan, lisanssız, yerleri dolan kurum). Kurum genel bakışı yöneticide de ekipte de aynı: lisans ve doluluk, öğrencilerin
   girdiği kurum kodu (kopyala), son girişler, sınıflar, ekip. Ortak parçalar `components/ui.tsx`. `GET /schools` özetine
   `expiredOn` ve `activePupils` (son 7 gün giren) eklendi.
+  **Gözden geçirme (17 Aralık 2026, Umut: "iyi bir panel haline getirip SaaS Store'a ilk örnek"; sonra Business'ta
+  `business-ayware` kopyası):** açık tema da var (hesap menüsünde Açık/Koyu tema, `lib/theme.ts`, `<html data-theme>`,
+  varsayılan koyu); pencere (`Modal`) telefonda bottom sheet; yan panel (`SidePanel`, `data-side-panel`) sağdan kayarak
+  gelir, ekran yetiyorsa (≥1400 px) liste onun kadar daralır; hover yazı rengini değiştirmez; seçili satır gri + soldaki
+  ince çizgi; her sayfanın sekme başlığı kendi `layout.tsx`'inde (`… · Ayware Panel`).
 - `backend/schools/` (14 Aralık 2026, Selim: "Ayware'in ayrı panelini yap"; kurumlara satış): `schools` şeması. Kurum
   (`schools`, öğrencinin gireceği 6 harfli `code`), lisans (`licences`: uygulama + yetki, öğrenci sayısı, iki gün arası;
   yalnız Ayware yöneticisi ekler, `admin.ts` → `LICENSABLE`), ekip (`members`: `manager` / `teacher`; e-postayla

@@ -12,17 +12,20 @@ import {
   ClipboardText,
   ChartBar,
   Eye,
+  Moon,
   Package,
   Receipt,
   ShieldCheck,
   SignOut,
   SquaresFour,
+  Sun,
   Student,
   Users,
   UsersThree,
 } from "@phosphor-icons/react";
 import { signOutAccount } from "@/lib/account";
 import { setSchoolView, useSchoolView } from "@/lib/view";
+import { setTheme, useTheme } from "@/lib/theme";
 import { useTranslations } from "@/lib/i18n";
 import { useApps } from "@/app/purchases/shared";
 import { useSchool } from "@/app/school/shared";
@@ -148,7 +151,7 @@ export function Shell({ admin, schoolCount, email, name, children }: { admin: bo
           <Account email={email} name={name} admin={admin} inSchool={inSchool} asTeam={asTeam && inSchool} />
         </header>
         {admin && asTeam && inSchool && <TeamViewBar />}
-        <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 md:px-8 md:pb-16 md:pt-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1180px] px-4 pb-28 pt-6 transition-[padding] duration-200 md:px-8 md:pb-16 md:pt-8 min-[1400px]:has-[[data-side-panel]]:pr-[484px]">{children}</main>
       </div>
       <Suspense fallback={null}>
         <BottomBar admin={admin} schoolCount={schoolCount} />
@@ -314,6 +317,7 @@ function BottomBar({ admin, schoolCount }: { admin: boolean; schoolCount: number
 function Account({ email, name, admin, inSchool, asTeam }: { email: string | null; name: string | null; admin: boolean; inSchool: boolean; asTeam: boolean }) {
   const t = useTranslations("panel");
   const label = name || email || "";
+  const theme = useTheme();
   const item = "flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-app-text hover:bg-app-surface-muted/40";
   return (
     <Popover.Root>
@@ -346,6 +350,11 @@ function Account({ email, name, admin, inSchool, asTeam }: { email: string | nul
               </button>
             </Popover.Close>
           )}
+          <button type="button" onClick={() => setTheme(theme === "light" ? "dark" : "light")} className={item}>
+            {theme === "light" ? <Moon size={16} weight="bold" /> : <Sun size={16} weight="bold" />}
+            {theme === "light" ? t("theme.dark") : t("theme.light")}
+          </button>
+          <div className="my-1 border-t border-app-border" />
           <Popover.Close asChild>
             <button type="button" onClick={() => void signOutAccount()} className={item}>
               <SignOut size={16} weight="bold" />

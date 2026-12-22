@@ -75,7 +75,7 @@ function ClassesPage() {
                 type="button"
                 onClick={() => setSelected(c.id)}
                 className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-3 text-left md:grid-cols-[minmax(0,1.2fr)_120px_minmax(0,1fr)_100px] ${
-                  selected === c.id ? "bg-app-surface-muted/60" : "hover:bg-app-surface-muted/25"
+                  selected === c.id ? "relative before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-app-text/40 bg-app-surface-muted/50" : "hover:bg-app-surface-muted/25"
                 }`}
               >
                 <span className="min-w-0">
@@ -97,7 +97,7 @@ function ClassesPage() {
         <SidePanel
           title={chosen.name}
           menu={
-            <button type="button" onClick={() => setEditing(chosen)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-app-text">
+            <button type="button" onClick={() => setEditing(chosen)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
               {t("edit")}
             </button>
           }
@@ -113,7 +113,7 @@ function ClassesPage() {
               </Property>
               <Property label={t("classes.opened")}>{fmtDate(chosen.createdAt)}</Property>
             </dl>
-            <button type="button" onClick={() => void remove(chosen).catch(() => undefined)} className="cursor-pointer text-xs font-bold text-app-muted hover:text-red-500">
+            <button type="button" onClick={() => void remove(chosen).catch(() => undefined)} className="-ml-2 cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
               {t("classes.remove")}
             </button>
           </div>

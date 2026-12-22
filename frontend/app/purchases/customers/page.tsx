@@ -180,7 +180,7 @@ function CustomerPanel({ id, catalog, onClose }: { id: string; catalog: Catalog 
       title={d?.customer.email ?? shortId(id)}
       menu={
         d && catalog && catalog.entitlements.length > 0 ? (
-          <button type="button" onClick={() => setGranting(true)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-app-text">
+          <button type="button" onClick={() => setGranting(true)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
             {t("customers.grant")}
           </button>
         ) : undefined
@@ -278,7 +278,7 @@ function CustomerPanel({ id, catalog, onClose }: { id: string; catalog: Catalog 
                       </span>
                     </span>
                     {!g.revokedAt && (
-                      <button type="button" onClick={() => void revoke(g)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-red-500">
+                      <button type="button" onClick={() => void revoke(g)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
                         {t("customers.revoke")}
                       </button>
                     )}

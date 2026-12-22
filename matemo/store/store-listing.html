@@ -1,0 +1,345 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matemo · mağaza girişi</title>
+<style>
+:root{--bg:#070e2e;--surface:#10235c;--line:#22397a;--text:#f5f5f4;--muted:#a9b4d0;--brand:#e2ae48}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
+header{position:sticky;top:0;background:rgba(7,14,46,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:2}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0}.top svg{width:30px;height:30px;flex:none;border-radius:8px}
+h1{font-size:18px;margin:0;font-weight:800}h1 span{color:var(--muted);font-weight:500}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:0;color:var(--muted);font:600 14px inherit;padding:8px 12px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--surface);color:var(--text)}
+section{display:none;padding:24px 0 80px}section.on{display:block}
+h2{font-size:22px;margin:0 0 4px}h3{font-size:15px;margin:32px 0 10px}
+.hint{color:var(--muted);font-size:13px;margin:-4px 0 10px}
+.row{display:flex;align-items:flex-start;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}
+.lab{flex:0 0 auto;min-width:90px;font-size:12px;color:var(--muted);padding-top:2px}
+.val{flex:1;min-width:0;white-space:pre-wrap;word-break:break-word}.mono,code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.lim{display:block;font-size:11px;color:var(--muted)}.lim.over{color:#ff6b6b}
+.cp{flex:0 0 auto;background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:5px 10px;font:600 12px inherit;cursor:pointer}
+.cp.ok{border-color:var(--brand);color:var(--brand)}
+.long{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.lh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}.lh span:first-child{font-weight:700}.lh .lim{display:inline;margin-right:auto}
+.long pre{margin:0;padding:12px;white-space:pre-wrap;max-height:480px;overflow:auto}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}tr:last-child th,tr:last-child td{border-bottom:0}
+th{width:30%;color:var(--muted);font-weight:600}
+ul{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 30px;margin:0}li{margin:6px 0}
+a{color:var(--text)}code{background:#050a22;padding:1px 5px;border-radius:5px}
+.todo{border-left:3px solid var(--brand)}
+</style></head><body>
+<header><div class="wrap top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="zemin" cx="50%" cy="28%" r="85%"><stop offset="0" stop-color="#2450A0"/><stop offset=".55" stop-color="#10235C"/><stop offset="1" stop-color="#070E2E"/></radialGradient>
+    <linearGradient id="pirinc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A6"/><stop offset=".4" stop-color="#E2AE48"/><stop offset=".75" stop-color="#B07A24"/><stop offset="1" stop-color="#6E4612"/></linearGradient>
+    <linearGradient id="pirinc2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D57A"/><stop offset="1" stop-color="#9A6A22"/></linearGradient>
+    <radialGradient id="kadran" cx="42%" cy="36%" r="70%"><stop offset="0" stop-color="#FFFBEF"/><stop offset=".75" stop-color="#F0E3C4"/><stop offset="1" stop-color="#D2BE92"/></radialGradient>
+    <linearGradient id="kirmizi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF7A63"/><stop offset=".5" stop-color="#EC3B2C"/><stop offset="1" stop-color="#B3221A"/></linearGradient>
+    <linearGradient id="celik" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4A6BB0"/><stop offset=".5" stop-color="#243F80"/><stop offset="1" stop-color="#16295A"/></linearGradient>
+    <linearGradient id="g-mor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B58CFF"/><stop offset="1" stop-color="#7043E0"/></linearGradient>
+    <linearGradient id="g-mavi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FB6FF"/><stop offset="1" stop-color="#2D6FE8"/></linearGradient>
+    <linearGradient id="g-sari" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD866"/><stop offset="1" stop-color="#F29A12"/></linearGradient>
+    <linearGradient id="g-pembe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8CC6"/><stop offset="1" stop-color="#E0368C"/></linearGradient>
+    <linearGradient id="gul" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9D7AE"/><stop offset="1" stop-color="#CDB487"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#zemin)"/><circle cx="8" cy="9" r="0.5" fill="#fff" opacity=".7"/><circle cx="55" cy="7" r="0.7" fill="#fff" opacity=".7"/><circle cx="58" cy="20" r="0.4" fill="#fff" opacity=".7"/><circle cx="6" cy="24" r="0.45" fill="#fff" opacity=".7"/><circle cx="12" cy="52" r="0.4" fill="#fff" opacity=".7"/><circle cx="54" cy="50" r="0.5" fill="#fff" opacity=".7"/><circle cx="47" cy="13" r="0.35" fill="#fff" opacity=".7"/><circle cx="18" cy="6" r="0.35" fill="#fff" opacity=".7"/>
+  <ellipse cx="32" cy="58.2" rx="17" ry="2.3" fill="#000" opacity=".45"/>
+  <path d="M28.6 10.4a3.4 3.4 0 1 1 6.8 0" fill="none" stroke="url(#pirinc2)" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="29.2" y="10" width="5.6" height="3.8" rx="1.3" fill="url(#pirinc)"/>
+  <circle cx="32" cy="34" r="22" fill="url(#pirinc)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(0 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(15 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(30 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(45 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(60 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(75 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(90 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(105 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(120 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(135 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(150 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(165 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(180 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(195 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(210 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(225 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(240 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(255 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(270 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(285 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(300 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(315 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(330 32 34)"/><rect x="31.4" y="11.6" width="1.2" height="1.6" rx=".4" fill="#8A5E1C" opacity=".55" transform="rotate(345 32 34)"/>
+  <circle cx="32" cy="34" r="22" fill="none" stroke="#5E3D10" stroke-width=".5" opacity=".7"/>
+  <circle cx="32" cy="34" r="19" fill="#6B4613"/>
+  <circle cx="32" cy="34" r="18.3" fill="url(#kadran)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(0.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(11.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(22.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(33.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(45.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(56.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(67.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(78.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(90.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(101.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(112.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(123.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(135.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(146.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(157.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(168.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(180.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(191.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(202.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(213.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(225.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(236.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(247.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(258.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(270.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(281.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(292.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(303.75 32 34)"/><line x1="32" y1="16.9" x2="32" y2="18.6" stroke="#8C7650" stroke-width="0.6" transform="rotate(315.0 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(326.25 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(337.5 32 34)"/><line x1="32" y1="16.9" x2="32" y2="17.8" stroke="#8C7650" stroke-width="0.35" transform="rotate(348.75 32 34)"/><path d="M29.40 34.00L32.00 20.50L32 34Z" fill="#D8C49A"/><path d="M34.60 34.00L32.00 20.50L32 34Z" fill="#C2A974"/><path d="M30.66 32.66L38.01 27.99L32 34Z" fill="#D8C49A"/><path d="M33.34 35.34L38.01 27.99L32 34Z" fill="#C2A974"/><path d="M32.00 31.40L45.50 34.00L32 34Z" fill="#D8C49A"/><path d="M32.00 36.60L45.50 34.00L32 34Z" fill="#C2A974"/><path d="M33.34 32.66L38.01 40.01L32 34Z" fill="#D8C49A"/><path d="M30.66 35.34L38.01 40.01L32 34Z" fill="#C2A974"/><path d="M34.60 34.00L32.00 47.50L32 34Z" fill="#D8C49A"/><path d="M29.40 34.00L32.00 47.50L32 34Z" fill="#C2A974"/><path d="M33.34 35.34L25.99 40.01L32 34Z" fill="#D8C49A"/><path d="M30.66 32.66L25.99 40.01L32 34Z" fill="#C2A974"/><path d="M32.00 36.60L18.50 34.00L32 34Z" fill="#D8C49A"/><path d="M32.00 31.40L18.50 34.00L32 34Z" fill="#C2A974"/><path d="M30.66 35.34L25.99 27.99L32 34Z" fill="#D8C49A"/><path d="M33.34 32.66L25.99 27.99L32 34Z" fill="#C2A974"/>
+  <g transform="translate(32 22.4) rotate(0)">
+    <rect x="-3.3" y="-2.706" width="6.6" height="6.6" rx="1.848" fill="#000" opacity=".35"/>
+    <rect x="-3.3" y="-3.3" width="6.6" height="6.6" rx="1.848" fill="url(#g-mavi)"/>
+    <rect x="-2.6399999999999997" y="-2.8379999999999996" width="5.28" height="1.9799999999999998" rx="1.1088" fill="#fff" opacity=".28"/>
+    <path d="M-1.65 0H1.65M0 -1.65V1.65" stroke="#fff" stroke-width="0.726" stroke-linecap="round"/></g><g transform="translate(43.6 34) rotate(0)">
+    <rect x="-3.3" y="-2.706" width="6.6" height="6.6" rx="1.848" fill="#000" opacity=".35"/>
+    <rect x="-3.3" y="-3.3" width="6.6" height="6.6" rx="1.848" fill="url(#g-mor)"/>
+    <rect x="-2.6399999999999997" y="-2.8379999999999996" width="5.28" height="1.9799999999999998" rx="1.1088" fill="#fff" opacity=".28"/>
+    <path d="M-1.254 -1.254L1.254 1.254M1.254 -1.254L-1.254 1.254" stroke="#fff" stroke-width="0.726" stroke-linecap="round"/></g><g transform="translate(32 45.6) rotate(0)">
+    <rect x="-3.3" y="-2.706" width="6.6" height="6.6" rx="1.848" fill="#000" opacity=".35"/>
+    <rect x="-3.3" y="-3.3" width="6.6" height="6.6" rx="1.848" fill="url(#g-sari)"/>
+    <rect x="-2.6399999999999997" y="-2.8379999999999996" width="5.28" height="1.9799999999999998" rx="1.1088" fill="#fff" opacity=".28"/>
+    <path d="M-1.65 0H1.65" stroke="#fff" stroke-width="0.726" stroke-linecap="round"/></g><g transform="translate(20.4 34) rotate(0)">
+    <rect x="-3.3" y="-2.706" width="6.6" height="6.6" rx="1.848" fill="#000" opacity=".35"/>
+    <rect x="-3.3" y="-3.3" width="6.6" height="6.6" rx="1.848" fill="url(#g-pembe)"/>
+    <rect x="-2.6399999999999997" y="-2.8379999999999996" width="5.28" height="1.9799999999999998" rx="1.1088" fill="#fff" opacity=".28"/>
+    <path d="M-1.65 0H1.65" stroke="#fff" stroke-width="0.726" stroke-linecap="round"/><circle cx="0" cy="-1.188" r="0.45011999999999996" fill="#fff"/><circle cx="0" cy="1.188" r="0.45011999999999996" fill="#fff"/></g>
+  <g transform="rotate(34 32 34)">
+    <path d="M32 19.5 L35 34 L32 48.5 L29 34 Z" fill="url(#celik)"/>
+    <path d="M32 19.5 L35 34 H29 Z" fill="url(#kirmizi)"/>
+    <path d="M32 19.5 L32 34 H29 Z" fill="#fff" opacity=".18"/></g>
+  <circle cx="32" cy="34" r="2.5" fill="url(#pirinc)"/><circle cx="31.4" cy="33.3" r=".8" fill="#FFF3C4" opacity=".85"/><path d="M18.5 28a14.6 14.6 0 0 1 12.4-10.3" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".6"/><path d="M44.8 40.5a14.6 14.6 0 0 1-4.2 5.6" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".35"/>
+</svg><h1>Matemo <span>· mağaza girişi</span></h1>
+<nav><button data-t="apple" class="on">App Store</button><button data-t="play">Google Play</button><button data-t="common">Ortak</button><button data-t="todo">Eksikler</button></nav></div></header>
+<main class="wrap">
+<section id="apple" class="on"><h2>App Store Connect</h2><p class="hint">Her alanın yanında karakter sayısı ve sınırı; kırmızıysa sınır aşılmış.</p><h3>App ID (Apple Developer)</h3><table><tr><th>Tür</th><td>Explicit</td></tr><tr><th>Bundle ID</th><td><code>com.yigit033.matematikmacarasi</code> (Android'inkiyle aynı; karar Selim ve Yiğit'te)</td></tr><tr><th>Description</th><td>Matemo</td></tr><tr><th>Yetkiler (Capabilities)</th><td><b>In-App Purchase</b>. Başka bir şey işaretlenmez (hatırlatma yerel bildirim, push değil).</td></tr></table><h3>Uygulama bilgileri</h3><div class="row"><div class="lab">Ad<span class="lim">27/30</span></div><div class="val">Matematik Macerası - Matemo</div><button class="cp" data-v="Matematik Macerası - Matemo">Kopyala</button></div><div class="row"><div class="lab">Alt başlık<span class="lim">29/30</span></div><div class="val">1-8. sınıf matematik oyunları</div><button class="cp" data-v="1-8. sınıf matematik oyunları">Kopyala</button></div><p class="hint">Ad mağazada başkasınınsa: “Matemo: Matematik Macerası”. Telefondaki ikonun altında “Matematik Macerası” kalır (<code>CFBundleDisplayName</code>).</p><h3>Kategori</h3><table><tr><th>Primary</th><td><b>Education</b></td></tr><tr><th>Secondary</th><td><b>Games › Educational</b></td></tr><tr><th>Kids (Made for Kids)</th><td>Öneri: açık, yaş bandı <b>6-8</b> (bant tek seçilir: 5 ve altı, 6-8, 9-11). Kuralları kalıcı: reklam ve üçüncü taraf analiz yok, dışarı çıkan her bağlantı ve satın alma veli kapısının arkasında. Karar Selim'de.</td></tr><tr><th>İçerik hakları (Content Rights)</th><td>“Does your app contain, show, or access third-party content?” → <b>No</b> (karakter, ses ve müziklerin lisansı Yiğit'le doğrulanınca; lisanslı varsa Yes + onay).</td></tr></table><h3>App Privacy (Gizlilik formu)</h3><p class="hint">App Store Connect → App Privacy → Get Started. “Do you or your third-party partners collect data from this app?” → <b>Yes</b> (isteğe bağlı hesap ve senkron yüzünden). ✓ olanları işaretle, — olanları boş bırak. İşaretlenen her biri için: Purpose → <b>App Functionality</b> · Linked to the user → <b>Yes</b> · Used for tracking → <b>No</b>. Veri yalnız hesap açılınca gider; hesapsız oynayanın hiçbir şeyi gitmez, ama Apple isteğe bağlı toplamayı da toplanıyor sayar. Hesap yayına çıkmadan gönderilirse cevap <b>No</b> (Data Not Collected).</p><table><tr><th><b style="color:var(--brand)">✓</b>&nbsp; Contact Info → Name</th><td>Hesabın adı (Google / Apple / Speys&#x27;ten) ve çocuğun profilde yazdığı ad ya da takma ad, hesap açılınca senkronla</td></tr><tr><th><b style="color:var(--brand)">✓</b>&nbsp; Contact Info → Email Address</th><td>Hesabın e-postası (giriş). Apple ile girişte gizli e-posta da olabilir</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Contact Info → Phone Number</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Contact Info → Physical Address</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Contact Info → Other User Contact Info</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Health &amp; Fitness → Health</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Health &amp; Fitness → Fitness</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Financial Info → Payment Info</th><td>Ödemeyi Apple işler, kart bilgisi bize gelmez</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Financial Info → Credit Info</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Financial Info → Other Financial Info</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Location → Precise Location</th><td>Konum kullanılmıyor</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Location → Coarse Location</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Sensitive Info</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Contacts</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; User Content → Emails or Text Messages</th><td>Sohbet yok</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; User Content → Photos or Videos</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; User Content → Audio Data</th><td>Sesli anlatım cihazın sesi, kayıt yok</td></tr><tr><th><b style="color:var(--brand)">✓</b>&nbsp; User Content → Gameplay Content</th><td>Senkronlanan ilerleme: yıldızlar, oyun kayıtları ve rekorlar, dersler, karakterler, sınıf</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; User Content → Customer Support</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; User Content → Other User Content</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Browsing History</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Search History</th><td>Ders araması cihazda, gönderilmez</td></tr><tr><th><b style="color:var(--brand)">✓</b>&nbsp; Identifiers → User ID</th><td>Speys hesap kimliği</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Identifiers → Device ID</th><td>Reklam kimliği yok. Premium kodu (cihaz kimliği gönderen tek şey) iOS&#x27;ta yok; gelirse ✓</td></tr><tr><th><b style="color:var(--brand)">✓</b>&nbsp; Purchases</th><td>Premium hesaba bağlanır, öteki cihazda da açık olsun diye (ne alındığı ve ne zamana kadar)</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Usage Data → Product Interaction</th><td>Analiz aracı yok</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Usage Data → Advertising Data</th><td>Reklam yok</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Usage Data → Other Usage Data</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Diagnostics → Crash Data</th><td>Hata raporu servisi yok</td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Diagnostics → Performance Data</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Diagnostics → Other Diagnostic Data</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Surroundings → Environment Scanning</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Body → Hands</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Body → Head</th><td></td></tr><tr><th><span style="color:var(--muted)">—</span>&nbsp; Other Data</th><td>OTA isteğinde yalnız uygulama adı, platform ve sürüm: kişiyle eşleşmiyor</td></tr></table><p class="hint">Privacy Policy URL: https://speys.app/matemo/privacy</p><h3>Age Rating (Yaş formu)</h3><p class="hint">App Information → Age Rating → Edit. Listede olmayan her soru: None / No.</p><table><tr><th>Parental Controls / Age Assurance</th><td>No / No (veli kapısı yalnız satın almanın önünde, yaş doğrulaması değil)</td></tr><tr><th>Unrestricted Web Access</th><td>No</td></tr><tr><th>User-Generated Content</th><td>No</td></tr><tr><th>Messaging and Chat</th><td>No</td></tr><tr><th>Advertising</th><td>No</td></tr><tr><th>Violence, Sexual Content, Profanity, Horror, Mature Themes, Alcohol / Tobacco / Drugs</th><td>None (Uzay'da meteor vurmak çizgi film şiddeti sayılmaz; sayılırsa “Cartoon or Fantasy Violence: Infrequent”, sonuç yine 4+)</td></tr><tr><th>Medical / Health or Wellness</th><td>None</td></tr><tr><th>Gambling / Simulated Gambling / Contests / Loot Boxes</th><td>None / No (günün patikasındaki sandık parayla açılmıyor, rastgele ödül satılmıyor)</td></tr><tr><th>Made for Kids</th><td>Kids kategorisi seçilirse bant burada: 6-8</td></tr><tr><th>Beklenen sonuç</th><td><b>4+</b></td></tr></table><h3>Uygulama içi satın almalar</h3><p class="hint">Kimlikler Play'dekilerle aynı ad, <code>lib/billing.ts</code> iki mağazada aynı adla sorsun. Fiyatlar Selim girer. İlk gönderimde ürünler sürümle birlikte incelemeye eklenir; her birine inceleme için satın alma ekranının görüntüsü.</p><table><tr><th>Ömür boyu Premium</th><td>Non-Consumable · <code>matematik_macerasi_premium</code> · görünen ad “Matemo Premium”</td></tr><tr><th>Aylık Premium</th><td>Auto-Renewable, grup “Premium” · <code>matematik_macerasi_premium_monthly</code> · “Aylık”</td></tr><tr><th>Yıllık Premium</th><td>Auto-Renewable, grup “Premium” · <code>matematik_macerasi_premium_yearly</code> · “Yıllık”</td></tr><tr><th>Aile Paylaşımı</th><td>Açılabilir: ömür boyu alan velinin öteki çocuğu da açık bulur</td></tr></table><h3>Promosyon metni</h3><p class="hint">İncelemeye girmeden değiştirilebilir: kampanya ya da yeni oyun duyurusu.</p><div class="row"><div class="lab">TR<span class="lim">131/170</span></div><div class="val">Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren: 11 oyun, adım adım dersler ve her gün yeni bir patika.</div><button class="cp" data-v="Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren: 11 oyun, adım adım dersler ve her gün yeni bir patika.">Kopyala</button></div><h3>Anahtar kelimeler</h3><p class="hint">Virgülle, boşluksuz. Ad ve alt başlıktaki kelimeler tekrar yazılmaz.</p><div class="row"><div class="lab">TR<span class="lim">91/100</span></div><div class="val mono">toplama,çıkarma,çarpım tablosu,bölme,kesir,geometri,saat,ilkokul,ortaokul,ödev,çocuk,eğitim</div><button class="cp" data-v="toplama,çıkarma,çarpım tablosu,bölme,kesir,geometri,saat,ilkokul,ortaokul,ödev,çocuk,eğitim">Kopyala</button></div><h3>Açıklama</h3><p class="hint">Düz yazı; kalın, bağlantı, HTML yok. İlk üç satır “daha fazla”dan önce görünür.</p><div class="long"><div class="lh"><span>TR</span><span class="lim">2781/4000</span><button class="cp" data-v="Matematik artık bir macera! Matematik Macerası&#x27;nda çocuklar oyun oynayarak, keşfederek ve sınıflarına uygun görevlerle matematik öğrenir. 1. sınıftan 8. sınıfa.
+
+Toplama ve çıkarmadan kesirlere, saatten geometriye ve problem çözmeye: her konu kendi oyununda. Oyunları bitir, yıldız topla, karakterini seç ve kendi macerana çık.
+
+11 MATEMATİK OYUNU
+Her oyun başka bir beceriyi çalıştırır:
+• Dört İşlem: toplama, çıkarma, çarpma ve bölme
+• Balon Patlatma: doğru cevabın balonunu patlat
+• Uzay Macerası: soruları çözerek galaksiler arasında uç
+• Sayı Avı: ipuçlarını izle, sayıların peşine düş
+• Orman Keşfi: ormanın bulmacalarını çözerek ilerle
+• Matematik Labirenti: kapılardaki soruları çözüp çıkışı bul
+• Geometri Kalesi: şekilleri, simetriyi ve ölçmeyi keşfet
+• Kesir Kristalleri: kesirleri görerek ve dokunarak öğren
+• Zaman Kulesi: saat, takvim ve zaman hesabı
+• Örüntü Ormanı: sayı ve şekil örüntülerinin kuralını bul
+• Pazar Simülatörü: alışveriş, para üstü ve günlük hayat problemleri
+
+SINIFINA UYGUN
+Her çocuk aynı hızda öğrenmez. Sorular çocuğun sınıfına göre gelir, her oyunda Temel, Orta ve Zor seviyeler var. Seviyeleri bitiren sonsuz turda kendi rekorunu dener.
+
+ADIM ADIM DERSLER
+Öğren bölümünde konular kısa derslerle anlatılır: çözümlü örnek, kavram sorusu ve alıştırma. İpucu ve sesli anlatım yardım eder. Yanlış cevaptan sonra benzer bir soruyla yeniden denenir, öğrenilen konu zamanı gelince tekrar edilir.
+
+HER GÜN YENİ BİR PATİKA
+Bugünün patikası her gün oyunlardan ve derslerden kısa bir yol çizer. Durakları bitir, sandığı aç. Akşam gelen küçük hatırlatma patikayı unutturmaz.
+
+KENDİ MACERANI OLUŞTUR
+• Oyunlardan yıldız topla
+• Yıldızlarla yeni karakterler ve görünüşler aç
+• Bütün yıldızlarını topladığın oyunda altın tiki kazan
+
+EBEVEYNLER İÇİN
+• Reklam yok, sohbet yok
+• Hesap isteğe bağlı: hesapsız da oynanır, ilerleme cihazda kalır
+• Hesabı büyük açar; yıldızlar, dersler ve Premium öteki cihazlarda da gelir
+• Satın alma ekranı büyüklere sorulan bir sorunun arkasında
+• İnternet olmadan da oynanır
+
+PREMIUM
+Ücretsiz sürümde bütün oyunların Temel seviyesi, Pazar&#x27;ın ilk üç dükkânı ve her sınıfta başlangıç dersleri açıktır. Premium ile:
+• Orta ve Zor seviyeler
+• Bütün dersler
+• Pazar&#x27;ın bütün dükkânları, mağaza turu ve Kendi Tezgâhın
+• Matematik Labirenti&#x27;nde günlük tur sınırı yok
+• Bütün karakterler ve uygulama ikonları
+• Her gün hediye yıldız
+
+Premium aylık, yıllık ya da tek seferlik ömür boyu alınabilir. Aylık ve yıllık abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Ödeme Apple hesabından alınır; abonelik Ayarlar&#x27;daki Apple hesabından yönetilir ve iptal edilir.
+
+Gizlilik politikası: https://speys.app/matemo/privacy
+Kullanım koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Kopyala</button></div><pre>Matematik artık bir macera! Matematik Macerası&#x27;nda çocuklar oyun oynayarak, keşfederek ve sınıflarına uygun görevlerle matematik öğrenir. 1. sınıftan 8. sınıfa.
+
+Toplama ve çıkarmadan kesirlere, saatten geometriye ve problem çözmeye: her konu kendi oyununda. Oyunları bitir, yıldız topla, karakterini seç ve kendi macerana çık.
+
+11 MATEMATİK OYUNU
+Her oyun başka bir beceriyi çalıştırır:
+• Dört İşlem: toplama, çıkarma, çarpma ve bölme
+• Balon Patlatma: doğru cevabın balonunu patlat
+• Uzay Macerası: soruları çözerek galaksiler arasında uç
+• Sayı Avı: ipuçlarını izle, sayıların peşine düş
+• Orman Keşfi: ormanın bulmacalarını çözerek ilerle
+• Matematik Labirenti: kapılardaki soruları çözüp çıkışı bul
+• Geometri Kalesi: şekilleri, simetriyi ve ölçmeyi keşfet
+• Kesir Kristalleri: kesirleri görerek ve dokunarak öğren
+• Zaman Kulesi: saat, takvim ve zaman hesabı
+• Örüntü Ormanı: sayı ve şekil örüntülerinin kuralını bul
+• Pazar Simülatörü: alışveriş, para üstü ve günlük hayat problemleri
+
+SINIFINA UYGUN
+Her çocuk aynı hızda öğrenmez. Sorular çocuğun sınıfına göre gelir, her oyunda Temel, Orta ve Zor seviyeler var. Seviyeleri bitiren sonsuz turda kendi rekorunu dener.
+
+ADIM ADIM DERSLER
+Öğren bölümünde konular kısa derslerle anlatılır: çözümlü örnek, kavram sorusu ve alıştırma. İpucu ve sesli anlatım yardım eder. Yanlış cevaptan sonra benzer bir soruyla yeniden denenir, öğrenilen konu zamanı gelince tekrar edilir.
+
+HER GÜN YENİ BİR PATİKA
+Bugünün patikası her gün oyunlardan ve derslerden kısa bir yol çizer. Durakları bitir, sandığı aç. Akşam gelen küçük hatırlatma patikayı unutturmaz.
+
+KENDİ MACERANI OLUŞTUR
+• Oyunlardan yıldız topla
+• Yıldızlarla yeni karakterler ve görünüşler aç
+• Bütün yıldızlarını topladığın oyunda altın tiki kazan
+
+EBEVEYNLER İÇİN
+• Reklam yok, sohbet yok
+• Hesap isteğe bağlı: hesapsız da oynanır, ilerleme cihazda kalır
+• Hesabı büyük açar; yıldızlar, dersler ve Premium öteki cihazlarda da gelir
+• Satın alma ekranı büyüklere sorulan bir sorunun arkasında
+• İnternet olmadan da oynanır
+
+PREMIUM
+Ücretsiz sürümde bütün oyunların Temel seviyesi, Pazar&#x27;ın ilk üç dükkânı ve her sınıfta başlangıç dersleri açıktır. Premium ile:
+• Orta ve Zor seviyeler
+• Bütün dersler
+• Pazar&#x27;ın bütün dükkânları, mağaza turu ve Kendi Tezgâhın
+• Matematik Labirenti&#x27;nde günlük tur sınırı yok
+• Bütün karakterler ve uygulama ikonları
+• Her gün hediye yıldız
+
+Premium aylık, yıllık ya da tek seferlik ömür boyu alınabilir. Aylık ve yıllık abonelik, dönem bitmeden en az 24 saat önce iptal edilmezse kendiliğinden yenilenir. Ödeme Apple hesabından alınır; abonelik Ayarlar&#x27;daki Apple hesabından yönetilir ve iptal edilir.
+
+Gizlilik politikası: https://speys.app/matemo/privacy
+Kullanım koşulları: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/</pre></div><h3>Adresler</h3><table><tr><th>Destek</th><td>https://speys.app/matemo/support (e-posta selim@speys.app ve sık sorulanlar)</td></tr><tr><th>Pazarlama</th><td>https://speys.app/matemo</td></tr><tr><th>Gizlilik politikası</th><td>https://speys.app/matemo/privacy</td></tr><tr><th>Telif</th><td>2026 Ayware Technologies</td></tr><tr><th>SKU</th><td>matemo-ios</td></tr></table><h3>Görseller</h3><table><tr><th>iPhone</th><td>1206×2622 JPG, 6 adet (<code>app-store-iphone-&lt;n&gt;.jpg</code>); Connect 6,9" isterse 1320×2868</td></tr><tr><th>iPad</th><td>2064×2752 JPG, 6 adet (<code>app-store-ipad-&lt;n&gt;.jpg</code>)</td></tr><tr><th>Üretmek</th><td><code>sh store/store-images.sh</code> → <code>~/Downloads/matematik-store-images/tr/</code></td></tr><tr><th>İkon</th><td>1024×1024, köşesiz, alfasız PNG: <code>store/icon-1024.png</code> (kaşif ve köpeği)</td></tr></table><h3>App Review Information</h3><p class="hint">Sign-in required: <b>kapalı</b> (hesap isteğe bağlı, her şey hesapsız açık). Senkronu görmek isterlerse diye inceleme hesabı yine verilir: <code>demo@speys.app</code> ve şifresi (şifre bu sayfaya yazılmaz). Notes aşağıda.</p><div class="long"><div class="lh"><span>Notes</span><span class="lim">3270/4000</span><button class="cp" data-v="SCREEN RECORDING
+The screen recording is attached to this submission. It was recorded on the iOS Simulator running the latest iOS, as we do not have a physical iPhone available at the moment. It starts on first launch with the grade question, then shows the home screen, a lesson, the Learn tab, today&#x27;s path and the Math Maze game (Matematik Labirenti).
+
+1. PURPOSE AND AUDIENCE
+Matematik Macerası (Matemo, &quot;Math Adventure&quot;) is a math learning app for children in grades 1 to 8 (about ages 6 to 14) in Turkey, made by Ayware Technologies. Parents give it to their children to practise school math at home. It solves a common problem: math practice on paper is repetitive, and children give up. In Matemo every topic is a game (the four operations, fractions, geometry, time, patterns, money and more, 11 games), with short step-by-step lessons and a short daily path of games and lessons. Questions follow the child&#x27;s grade. Children earn stars and unlock characters with them. The app is in Turkish only.
+
+2. HOW TO ACCESS THE APP
+No login is needed and there is no account, so no demo account is required: the whole app is open from the first launch.
+On first launch the app asks &quot;Kaçıncı sınıftasın?&quot; (Which grade are you in?). Choose any grade, for example 3. It then asks for permission to send a daily reminder; allowing it is optional.
+Suggested path (tab names are in Turkish):
+- Ana Sayfa (Home): &quot;Bugünün patikası&quot; (Today&#x27;s path). Open it and tap the next stop to play it.
+- Oyunlar (Games): the 11 games. Open one, start it with the big button at the bottom and answer the questions.
+- Öğren (Learn): lessons by topic. Open a lesson to see a worked example, then practice questions.
+- Profil (Profile): the child&#x27;s name (optional) and grade, characters unlocked with stars, sound settings, the daily reminder and its hour, and the privacy policy, which opens inside the app.
+No sample files are needed. The app also works offline.
+
+Paid content: none. This version has no In-App Purchase, no subscription, no checkout and no purchase links. Everything in the app is free.
+
+Children: the app has no ads, no analytics or tracking SDKs, no account, no chat, no user-generated content, no purchases and no links that leave the app. The child&#x27;s progress and the optional name are stored only on the device and are never sent anywhere. Deleting the app deletes all of it.
+
+3. EXTERNAL SERVICES
+- Capgo updater plugin with our own server (hosted on Encore Cloud): updates of the app&#x27;s web content (HTML, JavaScript, images). The request carries only the app&#x27;s name, the platform and the build number; no personal data and no device identifier.
+- The device&#x27;s own text-to-speech voice (on device): optional narration in lessons.
+- Local notifications (on device, no push server): the optional daily reminder.
+No other third-party service or SDK is used, and no AI service runs inside the app.
+
+4. REGIONAL DIFFERENCES
+The app works the same in all regions. Its content follows the Turkish math curriculum and is in Turkish.
+
+5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app does not operate in a regulated industry. All characters, pictures, sounds and music are our own or licensed for the app; it contains no third-party trademarks or other protected material.">Kopyala</button></div><pre>SCREEN RECORDING
+The screen recording is attached to this submission. It was recorded on the iOS Simulator running the latest iOS, as we do not have a physical iPhone available at the moment. It starts on first launch with the grade question, then shows the home screen, a lesson, the Learn tab, today&#x27;s path and the Math Maze game (Matematik Labirenti).
+
+1. PURPOSE AND AUDIENCE
+Matematik Macerası (Matemo, &quot;Math Adventure&quot;) is a math learning app for children in grades 1 to 8 (about ages 6 to 14) in Turkey, made by Ayware Technologies. Parents give it to their children to practise school math at home. It solves a common problem: math practice on paper is repetitive, and children give up. In Matemo every topic is a game (the four operations, fractions, geometry, time, patterns, money and more, 11 games), with short step-by-step lessons and a short daily path of games and lessons. Questions follow the child&#x27;s grade. Children earn stars and unlock characters with them. The app is in Turkish only.
+
+2. HOW TO ACCESS THE APP
+No login is needed and there is no account, so no demo account is required: the whole app is open from the first launch.
+On first launch the app asks &quot;Kaçıncı sınıftasın?&quot; (Which grade are you in?). Choose any grade, for example 3. It then asks for permission to send a daily reminder; allowing it is optional.
+Suggested path (tab names are in Turkish):
+- Ana Sayfa (Home): &quot;Bugünün patikası&quot; (Today&#x27;s path). Open it and tap the next stop to play it.
+- Oyunlar (Games): the 11 games. Open one, start it with the big button at the bottom and answer the questions.
+- Öğren (Learn): lessons by topic. Open a lesson to see a worked example, then practice questions.
+- Profil (Profile): the child&#x27;s name (optional) and grade, characters unlocked with stars, sound settings, the daily reminder and its hour, and the privacy policy, which opens inside the app.
+No sample files are needed. The app also works offline.
+
+Paid content: none. This version has no In-App Purchase, no subscription, no checkout and no purchase links. Everything in the app is free.
+
+Children: the app has no ads, no analytics or tracking SDKs, no account, no chat, no user-generated content, no purchases and no links that leave the app. The child&#x27;s progress and the optional name are stored only on the device and are never sent anywhere. Deleting the app deletes all of it.
+
+3. EXTERNAL SERVICES
+- Capgo updater plugin with our own server (hosted on Encore Cloud): updates of the app&#x27;s web content (HTML, JavaScript, images). The request carries only the app&#x27;s name, the platform and the build number; no personal data and no device identifier.
+- The device&#x27;s own text-to-speech voice (on device): optional narration in lessons.
+- Local notifications (on device, no push server): the optional daily reminder.
+No other third-party service or SDK is used, and no AI service runs inside the app.
+
+4. REGIONAL DIFFERENCES
+The app works the same in all regions. Its content follows the Turkish math curriculum and is in Turkish.
+
+5. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app does not operate in a regulated industry. All characters, pictures, sounds and music are our own or licensed for the app; it contains no third-party trademarks or other protected material.</pre></div></section>
+<section id="play"><h2>Google Play Console</h2><p class="hint">Bugünkü Play metninin düzeltilmiş hâli: 11 oyun (Orman Keşfi eksikti), oyunlar uygulamadaki adlarıyla, 1-8. sınıf, uygulamada olmayan istatistik ekranı yok. İki mağaza aynı şeyi söylesin.</p><h3>Mağaza girişi</h3><div class="row"><div class="lab">Ad<span class="lim">18/30</span></div><div class="val">Matematik Macerası</div><button class="cp" data-v="Matematik Macerası">Kopyala</button></div><div class="row"><div class="lab">Kısa açıklama<span class="lim">76/80</span></div><div class="val">Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren.</div><button class="cp" data-v="Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren.">Kopyala</button></div><h3>Tam açıklama</h3><p class="hint">Play bölüm başlıklarındaki &lt;b&gt;’yi kalın gösterir.</p><div class="long"><div class="lh"><span>TR</span><span class="lim">2631/4000</span><button class="cp" data-v="Matematik artık bir macera! Matematik Macerası&#x27;nda çocuklar oyun oynayarak, keşfederek ve sınıflarına uygun görevlerle matematik öğrenir. 1. sınıftan 8. sınıfa.
+
+Toplama ve çıkarmadan kesirlere, saatten geometriye ve problem çözmeye: her konu kendi oyununda. Oyunları bitir, yıldız topla, karakterini seç ve kendi macerana çık.
+
+&lt;b&gt;11 MATEMATİK OYUNU&lt;/b&gt;
+Her oyun başka bir beceriyi çalıştırır:
+• Dört İşlem: toplama, çıkarma, çarpma ve bölme
+• Balon Patlatma: doğru cevabın balonunu patlat
+• Uzay Macerası: soruları çözerek galaksiler arasında uç
+• Sayı Avı: ipuçlarını izle, sayıların peşine düş
+• Orman Keşfi: ormanın bulmacalarını çözerek ilerle
+• Matematik Labirenti: kapılardaki soruları çözüp çıkışı bul
+• Geometri Kalesi: şekilleri, simetriyi ve ölçmeyi keşfet
+• Kesir Kristalleri: kesirleri görerek ve dokunarak öğren
+• Zaman Kulesi: saat, takvim ve zaman hesabı
+• Örüntü Ormanı: sayı ve şekil örüntülerinin kuralını bul
+• Pazar Simülatörü: alışveriş, para üstü ve günlük hayat problemleri
+
+&lt;b&gt;SINIFINA UYGUN&lt;/b&gt;
+Her çocuk aynı hızda öğrenmez. Sorular çocuğun sınıfına göre gelir, her oyunda Temel, Orta ve Zor seviyeler var. Seviyeleri bitiren sonsuz turda kendi rekorunu dener.
+
+&lt;b&gt;ADIM ADIM DERSLER&lt;/b&gt;
+Öğren bölümünde konular kısa derslerle anlatılır: çözümlü örnek, kavram sorusu ve alıştırma. İpucu ve sesli anlatım yardım eder. Yanlış cevaptan sonra benzer bir soruyla yeniden denenir, öğrenilen konu zamanı gelince tekrar edilir.
+
+&lt;b&gt;HER GÜN YENİ BİR PATİKA&lt;/b&gt;
+Bugünün patikası her gün oyunlardan ve derslerden kısa bir yol çizer. Durakları bitir, sandığı aç. Akşam gelen küçük hatırlatma patikayı unutturmaz.
+
+&lt;b&gt;KENDİ MACERANI OLUŞTUR&lt;/b&gt;
+• Oyunlardan yıldız topla
+• Yıldızlarla yeni karakterler ve görünüşler aç
+• Bütün yıldızlarını topladığın oyunda altın tiki kazan
+
+&lt;b&gt;EBEVEYNLER İÇİN&lt;/b&gt;
+• Reklam yok, sohbet yok
+• Hesap isteğe bağlı: hesapsız da oynanır, ilerleme cihazda kalır
+• Hesabı büyük açar; yıldızlar, dersler ve Premium öteki cihazlarda da gelir
+• Satın alma ekranı büyüklere sorulan bir sorunun arkasında
+• İnternet olmadan da oynanır
+
+&lt;b&gt;PREMIUM&lt;/b&gt;
+Ücretsiz sürümde bütün oyunların Temel seviyesi, Pazar&#x27;ın ilk üç dükkânı ve her sınıfta başlangıç dersleri açıktır. Premium ile:
+• Orta ve Zor seviyeler
+• Bütün dersler
+• Pazar&#x27;ın bütün dükkânları, mağaza turu ve Kendi Tezgâhın
+• Matematik Labirenti&#x27;nde günlük tur sınırı yok
+• Bütün karakterler ve uygulama ikonları
+• Her gün hediye yıldız
+
+Premium aylık, yıllık ya da tek seferlik ömür boyu alınabilir. Aylık ve yıllık abonelik, dönemi bitmeden iptal edilmezse kendiliğinden yenilenir; Google Play › Abonelikler&#x27;den yönetilir ve iptal edilir.">Kopyala</button></div><pre>Matematik artık bir macera! Matematik Macerası&#x27;nda çocuklar oyun oynayarak, keşfederek ve sınıflarına uygun görevlerle matematik öğrenir. 1. sınıftan 8. sınıfa.
+
+Toplama ve çıkarmadan kesirlere, saatten geometriye ve problem çözmeye: her konu kendi oyununda. Oyunları bitir, yıldız topla, karakterini seç ve kendi macerana çık.
+
+&lt;b&gt;11 MATEMATİK OYUNU&lt;/b&gt;
+Her oyun başka bir beceriyi çalıştırır:
+• Dört İşlem: toplama, çıkarma, çarpma ve bölme
+• Balon Patlatma: doğru cevabın balonunu patlat
+• Uzay Macerası: soruları çözerek galaksiler arasında uç
+• Sayı Avı: ipuçlarını izle, sayıların peşine düş
+• Orman Keşfi: ormanın bulmacalarını çözerek ilerle
+• Matematik Labirenti: kapılardaki soruları çözüp çıkışı bul
+• Geometri Kalesi: şekilleri, simetriyi ve ölçmeyi keşfet
+• Kesir Kristalleri: kesirleri görerek ve dokunarak öğren
+• Zaman Kulesi: saat, takvim ve zaman hesabı
+• Örüntü Ormanı: sayı ve şekil örüntülerinin kuralını bul
+• Pazar Simülatörü: alışveriş, para üstü ve günlük hayat problemleri
+
+&lt;b&gt;SINIFINA UYGUN&lt;/b&gt;
+Her çocuk aynı hızda öğrenmez. Sorular çocuğun sınıfına göre gelir, her oyunda Temel, Orta ve Zor seviyeler var. Seviyeleri bitiren sonsuz turda kendi rekorunu dener.
+
+&lt;b&gt;ADIM ADIM DERSLER&lt;/b&gt;
+Öğren bölümünde konular kısa derslerle anlatılır: çözümlü örnek, kavram sorusu ve alıştırma. İpucu ve sesli anlatım yardım eder. Yanlış cevaptan sonra benzer bir soruyla yeniden denenir, öğrenilen konu zamanı gelince tekrar edilir.
+
+&lt;b&gt;HER GÜN YENİ BİR PATİKA&lt;/b&gt;
+Bugünün patikası her gün oyunlardan ve derslerden kısa bir yol çizer. Durakları bitir, sandığı aç. Akşam gelen küçük hatırlatma patikayı unutturmaz.
+
+&lt;b&gt;KENDİ MACERANI OLUŞTUR&lt;/b&gt;
+• Oyunlardan yıldız topla
+• Yıldızlarla yeni karakterler ve görünüşler aç
+• Bütün yıldızlarını topladığın oyunda altın tiki kazan
+
+&lt;b&gt;EBEVEYNLER İÇİN&lt;/b&gt;
+• Reklam yok, sohbet yok
+• Hesap isteğe bağlı: hesapsız da oynanır, ilerleme cihazda kalır
+• Hesabı büyük açar; yıldızlar, dersler ve Premium öteki cihazlarda da gelir
+• Satın alma ekranı büyüklere sorulan bir sorunun arkasında
+• İnternet olmadan da oynanır
+
+&lt;b&gt;PREMIUM&lt;/b&gt;
+Ücretsiz sürümde bütün oyunların Temel seviyesi, Pazar&#x27;ın ilk üç dükkânı ve her sınıfta başlangıç dersleri açıktır. Premium ile:
+• Orta ve Zor seviyeler
+• Bütün dersler
+• Pazar&#x27;ın bütün dükkânları, mağaza turu ve Kendi Tezgâhın
+• Matematik Labirenti&#x27;nde günlük tur sınırı yok
+• Bütün karakterler ve uygulama ikonları
+• Her gün hediye yıldız
+
+Premium aylık, yıllık ya da tek seferlik ömür boyu alınabilir. Aylık ve yıllık abonelik, dönemi bitmeden iptal edilmezse kendiliğinden yenilenir; Google Play › Abonelikler&#x27;den yönetilir ve iptal edilir.</pre></div></section>
+<section id="common"><h2>Ortak bilgiler</h2><table><tr><th>Paket kimliği</th><td><code>com.yigit033.matematikmacarasi</code> (Android'de değişmez; iOS'ta karar)</td></tr><tr><th>Sürüm</th><td>2.0.7 (<code>package.json</code>)</td></tr><tr><th>Geliştirici</th><td>Ayware Technologies (Play'de). Apple hesabı kimin: karar</td></tr><tr><th>Cihazlar</th><td>iPhone ve iPad: iPad ekran görüntüsü de zorunlu</td></tr><tr><th>Gizlilik politikası</th><td><a href="https://speys.app/matemo/privacy">speys.app/matemo/privacy</a> (metni <code>frontend/locales/privacy.ts</code>)</td></tr><tr><th>Tanıtım</th><td><a href="https://speys.app/matemo">speys.app/matemo</a></td></tr><tr><th>Diller</th><td>Türkçe</td></tr><tr><th>Fiyat</th><td>Ücretsiz; uygulama içi satın alma var (Premium)</td></tr><tr><th>Hesap</th><td>İsteğe bağlı (Google, Apple, Speys ile giriş; arkada Speys hesabı), büyüğün kapısının arkasında; hesapsız oynamak hep açık</td></tr></table></section>
+<section id="todo"><h2>Göndermeden önce</h2><div class="todo"><ul><li><b>Premium kodu iOS'ta gizlenir</b> (kural 3.1.1): uygulama dışı kodla özellik açılamaz. Okul ve hediye için Apple'ın Offer Codes'u.</li><li><b>Satın alma Apple'dan</b> (<code>lib/billing.ts</code>): Play'in tek abonelik + iki plan düzeni Apple'da iki ayrı ürün. <code>premium.terms</code> Google Play diyor; iOS'ta Apple hesabı. Satın alma ekranında planın adı, süresi, fiyatı, gizlilik ve kullanım koşulları bağlantısı (kural 3.1.2).</li><li><b>Gizlilik metni</b> (<code>locales/privacy.ts</code>) “hesap yok, hiçbir şey cihazdan çıkmaz” diyor: hesap gelmeden önce güncellenir (neler senkronlanır, nerede durur, nasıl silinir) ve iOS satırları eklenir. Play'in Veri güvenliği formu da aynı cevaplara geçer.</li><li><b>Hesap için App Store kuralları</b>: Google ile giriş varsa Apple ile giriş de (4.8); hesap uygulamanın içinden silinebilmeli (5.1.1(v); Semt'teki gibi Speys'in silme sayfası uygulama içi tarayıcıda olur); hesabı büyük açar, giriş veli kapısının arkasında (Kids, 1.3 ve 5.1.4).</li><li><b>Veli kapısı</b> (doğum yılı): Kids'te dışarı açılan her bağlantıdan önce de şart (kural 1.3). Apple yetersiz bulursa büyüğün bileceği bir soruya döner.</li><li><b>Şifreleme beyanı</b>: <code>ITSAppUsesNonExemptEncryption = NO</code> (<code>Info.plist</code>).</li><li><b>Lisans</b>: Kotlin'den gelen karakter, ses ve müziklerin kaynağı Yiğit'le doğrulanır (inceleme notunun 5. maddesi ve İçerik hakları).</li><li><b>Kararlar</b>: Apple geliştirici hesabı, paket kimliği, Kids kategorisi ve yaş bandı.</li><li><b>Play metni</b>: “Google Play” sekmesindeki düzeltilmiş hâli Play Console'a da konur.</li></ul></div></section>
+<p class="hint" style="padding-bottom:40px">Kaynak: <code>store/store-listing.py</code> (yazılar orada), inceleme notu <code>store/app-review-notes.md</code>. Değişince: <code>python3 store/store-listing.py</code>.</p>
+</main>
+<script>
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,section').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on');scrollTo(0,0)});
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Kopyalandı';b.classList.add('ok');setTimeout(()=>{b.textContent='Kopyala';b.classList.remove('ok')},1400)});
+</script></body></html>

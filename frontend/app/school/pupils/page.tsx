@@ -180,7 +180,7 @@ function PupilsPage() {
                 type="button"
                 onClick={() => open(p.id)}
                 className={`grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-2.5 text-left md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_90px_120px] ${
-                  selected === p.id ? "bg-app-surface-muted/60" : "hover:bg-app-surface-muted/25"
+                  selected === p.id ? "relative before:absolute before:inset-y-1.5 before:left-0 before:w-[2px] before:rounded-full before:bg-app-text/40 bg-app-surface-muted/50" : "hover:bg-app-surface-muted/25"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-3">
@@ -326,7 +326,7 @@ function PupilPanel({
         p && (
           <Popover.Root>
             <Popover.Trigger asChild>
-              <button type="button" aria-label={t("more")} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-app-text">
+              <button type="button" aria-label={t("more")} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40">
                 <DotsThree size={18} weight="bold" />
               </button>
             </Popover.Trigger>

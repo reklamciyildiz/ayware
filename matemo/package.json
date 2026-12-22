@@ -1,0 +1,46 @@
+{
+  "name": "@ayware/matemo",
+  "private": true,
+  "version": "2.1.7",
+  "description": "Matematik Macerası: math games for grades 1-8, rewritten as a Capacitor app.",
+  "scripts": {
+    "dev": "bun scripts/dev.ts",
+    "test": "bun test frontend/lib",
+    "mobile": "bun scripts/phone.ts mobile",
+    "apk": "bun scripts/phone.ts apk",
+    "ios": "bun scripts/phone.ts ios",
+    "ota": "bun scripts/ota.ts",
+    "deploy": "bun scripts/deploy.ts",
+    "landing": "bun scripts/dev.ts --landing",
+    "landing:deploy": "bun scripts/deploy-landing.ts"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor-firebase/authentication": "8.7.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/browser": "9.0.2",
+    "@capacitor/core": "9.1.0",
+    "@capacitor/local-notifications": "9.0.0",
+    "@capgo/capacitor-updater": "9.0.6",
+    "@capgo/native-purchases": "9.0.0",
+    "@speys/store-purchases": "github:speys-app/store-purchases#v0.1.0",
+    "firebase": "12.19.0",
+    "lottie-web": "5.13.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@capacitor/android": "9.1.0",
+    "@capacitor/cli": "9.1.0",
+    "@capacitor/ios": "9.1.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/bun": "latest",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3"
+  }
+}

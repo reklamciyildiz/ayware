@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="tr" data-resolution="portrait">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>Balon Patlatma: dört işlem, 3'er saniye</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  /* Nunito (Google Fonts, OFL), Türkçe harfleriyle; yuvarlak ve sıcak, uygulamanın simgesindeki yazı gibi. */
+  @font-face { font-family: "Marka"; font-weight: 600 1000; src: url("assets/fonts/nunito-latin.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: "Marka"; font-weight: 600 1000; src: url("assets/fonts/nunito-latin-ext.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #05122e; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: "Marka", sans-serif; color: #fff; }
+  #zemin { position: absolute; inset: 0; background: #05122e; }
+  /* Kartın arkasında oyunun renginde yumuşak bir ışık; film boyunca çok yavaş kayar. */
+  #parilti { position: absolute; left: -240px; top: 240px; width: 1560px; height: 1400px; opacity: 0.38;
+    background: radial-gradient(closest-side, #4393bf 0%, transparent 100%); }
+  #ust { position: absolute; left: 70px; right: 70px; top: 190px; text-align: center; font-size: 30px; font-weight: 900; letter-spacing: 3px; color: #a9c6ee; z-index: 3; }
+  .kanca { position: absolute; left: 60px; right: 60px; top: 232px; height: 100px; display: flex; align-items: center; justify-content: center; z-index: 3; }
+  .kanca-y { text-align: center; font-size: 58px; font-weight: 1000; line-height: 1.04; letter-spacing: -0.8px; text-wrap: balance; }
+  .k { display: inline-block; }
+  .vurgu { color: #ffd888; }
+  /* Oyun: telefon ekranı gibi bir kart. Kamera kartın içinde, video kameranın içinde. */
+  #kart { position: absolute; left: 162px; top: 384px; width: 756px; height: 936px; z-index: 5; transform-origin: 50% 50%; }
+  #maske { position: absolute; inset: 0; border-radius: 44px; overflow: hidden; background: #000;
+    box-shadow: 0 40px 100px rgb(0 0 0 / 0.5), 0 0 0 2px rgb(255 255 255 / 0.12); }
+  #kamera { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  #kamera img, #kamera video { position: absolute; left: 0; top: 0; width: 756px; height: 936px; display: block; }
+  .parca { position: absolute; height: 12px; border-radius: 6px; background: rgb(255 255 255 / 0.18); overflow: hidden; }
+  .parca-ic { width: 100%; height: 100%; border-radius: 6px; background: #ffd888; transform-origin: 0 50%; transform: scaleX(0); }
+  #el { position: absolute; inset: 0; z-index: 6; overflow: hidden; }
+  #el-y { position: absolute; left: 0; top: 0; display: block; width: 190px; height: 190px; font-size: 190px; line-height: 1; text-align: center; transform-origin: 42% 4%; filter: drop-shadow(0 16px 24px rgb(0 0 0 / 0.35)); }
+
+  #son { position: absolute; inset: 0; z-index: 4; color: #fff; }
+  #marka { position: absolute; left: 0; right: 0; top: 196px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+  #ikon { width: 120px; height: 120px; border-radius: 28px; overflow: hidden; flex: none; box-shadow: 0 12px 40px rgb(0 0 0 / 0.4); }
+  #ikon img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #ad { font-size: 56px; font-weight: 1000; letter-spacing: -0.5px; line-height: 1.05; }
+  #rozetler { display: flex; gap: 10px; margin-top: 10px; }
+  .rozet { font-size: 28px; font-weight: 800; padding: 4px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.14); color: #e4f1ff; }
+  #cumle { position: absolute; left: 70px; right: 70px; top: 372px; text-align: center; font-size: 86px; font-weight: 1000; line-height: 1.02; letter-spacing: -1.5px; text-wrap: balance; }
+  #play-k { position: absolute; left: 0; right: 0; top: 590px; display: flex; justify-content: center; }
+  #play { height: 118px; display: flex; white-space: nowrap; align-items: center; gap: 22px; padding: 0 40px; border-radius: 30px; background: #111114; border: 2px solid #2a2a30; box-shadow: 0 16px 44px rgb(0 0 0 / 0.45); }
+  #play svg { width: 54px; height: 58px; flex: none; }
+  #play small { display: block; font-size: 28px; font-weight: 700; color: rgb(255 255 255 / 0.6); line-height: 1.1; }
+  #play b { display: block; font-size: 44px; font-weight: 900; line-height: 1.1; }
+  /* Uygulamanın gerçek ekranları, telefon oranında (390×844), kartın iki yanında; alt kenarları dekor bandına iner. */
+  .tel { position: absolute; top: 790px; width: 300px; height: 650px; padding: 8px; border-radius: 46px; background: #0a0d16; box-shadow: 0 30px 70px rgb(0 0 0 / 0.55), 0 0 0 2px rgb(255 255 255 / 0.08); }
+  .tel-ekran { width: 100%; height: 100%; border-radius: 39px; overflow: hidden; display: flex; flex-direction: column; background: #05122e; }
+  .durum { height: 33px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 5px 26px 0 30px; font-size: 14px; font-weight: 800; }
+  .durum svg { height: 11px; }
+  .tel-ekran img { width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: top; display: block; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21.139" data-width="1080" data-height="1920">
+  <div id="zemin"></div>
+  <div id="parilti"></div>
+  <div id="kart"><div id="maske"><div id="kamera">
+    <img id="donuk" src="kaynak/donuk.jpg" alt="" />
+    <video id="oyun" class="clip" src="kaynak/kart.mp4" muted playsinline data-start="0" data-media-start="1.761" data-duration="16.439" data-track-index="0"></video>
+  </div></div></div>
+  <div id="ust" class="clip" data-start="0" data-duration="17.939" data-track-index="1">3. SINIF · DÖRT İŞLEM</div>
+  <div id="h0" class="clip kanca" data-start="0.000" data-duration="4.025" data-track-index="2"><div id="h0-y" class="kanca-y"><span class="k">Balonlar</span> <span class="k">kaçmadan</span> <span class="k vurgu">çözebilir</span> <span class="k vurgu">misin?</span></div></div>
+  <div id="h1" class="clip kanca" data-start="3.985" data-duration="4.304" data-track-index="2"><div id="h1-y" class="kanca-y"><span class="k">Onluk</span> <span class="k">bozmaca</span> <span class="k vurgu">geliyor</span> <span class="k">😬</span></div></div>
+  <div id="h2" class="clip kanca" data-start="8.249" data-duration="4.263" data-track-index="2"><div id="h2-y" class="kanca-y"><span class="k">Tabloda</span> <span class="k">yok:</span> <span class="k vurgu">4</span> <span class="k vurgu">×</span> <span class="k vurgu">17</span> <span class="k">🤯</span></div></div>
+  <div id="h3" class="clip kanca" data-start="12.472" data-duration="3.518" data-track-index="2"><div id="h3-y" class="kanca-y"><span class="k">Son</span> <span class="k">balon.</span> <span class="k vurgu">Hızlı!</span> <span class="k">⏱</span></div></div>
+  <div id="h4" class="clip kanca" data-start="15.989" data-duration="1.920" data-track-index="2"><div id="h4-y" class="kanca-y"><span class="k">Kaçını</span> <span class="k vurgu">patlattın?</span> <span class="k">👇</span></div></div>
+  <div id="cubuk" class="clip" data-start="0" data-duration="17.939" data-track-index="3">
+    <div class="parca" style="left:168.000px;top:352px;width:178.500px"><div id="p0" class="parca-ic"></div></div>
+    <div class="parca" style="left:356.500px;top:352px;width:178.500px"><div id="p1" class="parca-ic"></div></div>
+    <div class="parca" style="left:545.000px;top:352px;width:178.500px"><div id="p2" class="parca-ic"></div></div>
+    <div class="parca" style="left:733.500px;top:352px;width:178.500px"><div id="p3" class="parca-ic"></div></div>
+  </div>
+  <div id="el" class="clip" data-start="0.000" data-duration="16.039" data-track-index="8"><span id="el-y" data-layout-ignore>👆</span></div>
+  <div id="son" class="clip" data-start="17.739" data-duration="3.400" data-track-index="7">
+    <div id="tel-sol" class="tel" style="left:92px"><div class="tel-ekran"><div class="durum" data-layout-ignore style="background:#0283c6;color:#111"><span>9:41</span><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/><path d="M30 3.5a9 9 0 0 1 12 0l-1.6 1.7a6.6 6.6 0 0 0-8.8 0zM32.8 6.6a5 5 0 0 1 6.4 0L36 10z" fill="currentColor"/><rect x="47" y="1" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="49" y="3" width="10" height="6" rx="1.5" fill="currentColor"/><rect x="62" y="4" width="1.5" height="4" rx=".7" fill="currentColor" fill-opacity=".5"/></svg></div><img src="assets/ekranlar/daily.png" alt="" /></div></div>
+    <div id="tel-sag" class="tel" style="left:688px"><div class="tel-ekran"><div class="durum" data-layout-ignore style="background:#0283c6;color:#111"><span>9:41</span><svg viewBox="0 0 64 12"><rect x="0" y="7" width="3" height="5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/><path d="M30 3.5a9 9 0 0 1 12 0l-1.6 1.7a6.6 6.6 0 0 0-8.8 0zM32.8 6.6a5 5 0 0 1 6.4 0L36 10z" fill="currentColor"/><rect x="47" y="1" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="49" y="3" width="10" height="6" rx="1.5" fill="currentColor"/><rect x="62" y="4" width="1.5" height="4" rx=".7" fill="currentColor" fill-opacity=".5"/></svg></div><img src="assets/ekranlar/learn.png" alt="" /></div></div>
+    <div id="marka"><div id="ikon"><img src="assets/ikon.webp" alt="" /></div><div><div id="ad"><span class="k">Matematik</span> <span class="k">Macerası</span></div><div id="rozetler"><span class="rozet">Reklamsız</span><span class="rozet">1-8. sınıf</span></div></div></div>
+    <div id="cumle"><span class="k">Zihinden</span> <span class="k">işlem,</span> <span class="k vurgu">oyun</span> <span class="k vurgu">gibi.</span></div>
+    <div id="play-k"><div id="play"><svg viewBox="30 336.7 120.9 129.2"><path fill="#FFD400" d="M119.2,421.2c15.3-8.4,27-14.8,28-15.3c3.2-1.7,6.5-6.2,0-9.7c-2.1-1.1-13.4-7.3-28-15.3l-20.1,20.2L119.2,421.2z"/><path fill="#FF3333" d="M99.1,401.1l-64.2,64.7c1.5,0.2,3.2-0.2,5.2-1.3c4.2-2.3,48.8-26.7,79.1-43.3L99.1,401.1L99.1,401.1z"/><path fill="#48FF48" d="M99.1,401.1l20.1-20.2c0,0-74.6-40.7-79.1-43.1c-1.7-1-3.6-1.3-5.3-1L99.1,401.1z"/><path fill="#3BCCFF" d="M99.1,401.1l-64.3-64.3c-2.6,0.6-4.8,2.9-4.8,7.6c0,7.5,0,107.5,0,113.8c0,4.3,1.7,7.4,4.9,7.7L99.1,401.1z"/></svg><div><small>Hemen indir</small><b>Google Play</b></div></div></div>
+  </div>
+  <audio id="t00" src="sesler/ui.wav" data-start="0.300" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t01" src="sesler/ui.wav" data-start="1.095" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t02" src="sesler/ui.wav" data-start="1.890" data-duration="0.15" data-volume="0.55" data-track-index="3"></audio>
+  <audio id="d0" src="sesler/correct.wav" data-start="2.714" data-duration="0.5" data-volume="1" data-track-index="4"></audio>
+  <audio id="t10" src="sesler/ui.wav" data-start="4.205" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t11" src="sesler/ui.wav" data-start="5.119" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t12" src="sesler/ui.wav" data-start="6.033" data-duration="0.15" data-volume="0.55" data-track-index="3"></audio>
+  <audio id="d1" src="sesler/correct.wav" data-start="6.977" data-duration="0.5" data-volume="1" data-track-index="4"></audio>
+  <audio id="t20" src="sesler/ui.wav" data-start="8.469" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t21" src="sesler/ui.wav" data-start="9.370" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t22" src="sesler/ui.wav" data-start="10.272" data-duration="0.15" data-volume="0.55" data-track-index="3"></audio>
+  <audio id="d2" src="sesler/correct.wav" data-start="11.203" data-duration="0.5" data-volume="1" data-track-index="4"></audio>
+  <audio id="t30" src="sesler/ui.wav" data-start="12.692" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t31" src="sesler/ui.wav" data-start="13.608" data-duration="0.15" data-volume="0.4" data-track-index="3"></audio>
+  <audio id="t32" src="sesler/ui.wav" data-start="14.523" data-duration="0.15" data-volume="0.55" data-track-index="3"></audio>
+  <audio id="d3" src="sesler/correct.wav" data-start="15.469" data-duration="0.5" data-volume="1" data-track-index="4"></audio>
+  <audio id="gecis" src="sesler/whoosh.wav" data-start="17.779" data-duration="0.34" data-volume="0.7" data-track-index="5"></audio>
+  <audio id="basari" src="sesler/success.wav" data-start="18.139" data-duration="1.5" data-volume="0.75" data-track-index="6"></audio>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#parilti", { x: -60 }, { x: 60, duration: 21.139, ease: "none" }, 0);
+  tl.to("#ust", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 17.739);
+  tl.to("#h0-y", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 3.855);
+  tl.fromTo("#h1 .k", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.067, ease: "power2.out" }, 3.985);
+  tl.to("#h1-y", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 8.119);
+  tl.fromTo("#h2-y", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" }, 8.249);
+  tl.to("#h2-y", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 12.342);
+  tl.fromTo("#h3 .k", { color: "#5f7398" }, { color: (i, el) => (el.classList.contains("vurgu") ? "#ffd888" : "#ffffff"), duration: 0.1, stagger: 0.085, ease: "none" }, 12.472);
+  tl.to("#h3-y", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 15.819);
+  tl.fromTo("#h4 .k", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.067, ease: "power2.out" }, 15.989);
+  tl.to("#h4-y", { opacity: 0, filter: "blur(8px)", duration: 0.16, ease: "power2.in" }, 17.739);
+  tl.set("#p0", { scaleX: 1, backgroundColor: "#ffd888" }, 0.000);
+  tl.to("#p0", { scaleX: 0, duration: 2.684, ease: "none" }, 0.000);
+  tl.to("#p0", { backgroundColor: "#ff7a6b", duration: 0.25, ease: "power1.inOut" }, 1.684);
+  tl.to("#p0", { scaleX: 1, backgroundColor: "#ffd888", duration: 0.32, ease: "expo.out" }, 2.724);
+  tl.set("#p1", { scaleX: 1, backgroundColor: "#ffd888" }, 3.905);
+  tl.to("#p1", { scaleX: 0, duration: 3.042, ease: "none" }, 3.905);
+  tl.to("#p1", { backgroundColor: "#ff7a6b", duration: 0.25, ease: "power1.inOut" }, 5.947);
+  tl.to("#p1", { scaleX: 1, backgroundColor: "#ffd888", duration: 0.32, ease: "expo.out" }, 6.987);
+  tl.set("#p2", { scaleX: 1, backgroundColor: "#ffd888" }, 8.169);
+  tl.to("#p2", { scaleX: 0, duration: 3.004, ease: "none" }, 8.169);
+  tl.to("#p2", { backgroundColor: "#ff7a6b", duration: 0.25, ease: "power1.inOut" }, 10.173);
+  tl.to("#p2", { scaleX: 1, backgroundColor: "#ffd888", duration: 0.32, ease: "expo.out" }, 11.213);
+  tl.set("#p3", { scaleX: 1, backgroundColor: "#ffd888" }, 12.392);
+  tl.to("#p3", { scaleX: 0, duration: 3.048, ease: "none" }, 12.392);
+  tl.to("#p3", { backgroundColor: "#ff7a6b", duration: 0.25, ease: "power1.inOut" }, 14.439);
+  tl.to("#p3", { scaleX: 1, backgroundColor: "#ffd888", duration: 0.32, ease: "expo.out" }, 15.479);
+  tl.to(".parca", { opacity: 0, duration: 0.16, ease: "power2.in" }, 17.739);
+  tl.fromTo("#el-y", { x: 1180, y: 2050, rotation: -24 }, { x: 222.761, y: 769.058, rotation: -10, duration: 0.500, ease: "expo.out" }, 0.100);
+  tl.to("#el-y", { x: 223.381, y: 765.209, duration: 0.120, ease: "none" }, 0.600);
+  tl.to("#el-y", { x: 224.026, y: 761.140, duration: 0.120, ease: "none" }, 0.720);
+  tl.to("#el-y", { x: 224.623, y: 757.300, duration: 0.120, ease: "none" }, 0.840);
+  tl.to("#el-y", { x: 225.253, y: 753.159, duration: 0.120, ease: "none" }, 0.960);
+  tl.to("#el-y", { x: 225.592, y: 750.887, duration: 0.070, ease: "none" }, 1.080);
+  tl.to("#el-y", { x: 652.846, y: 1019.099, duration: 0.360, ease: "power2.inOut" }, 1.150);
+  tl.to("#el-y", { x: 652.103, y: 1014.775, duration: 0.120, ease: "none" }, 1.510);
+  tl.to("#el-y", { x: 651.487, y: 1011.180, duration: 0.120, ease: "none" }, 1.630);
+  tl.to("#el-y", { x: 650.781, y: 1007.034, duration: 0.120, ease: "none" }, 1.750);
+  tl.to("#el-y", { x: 650.331, y: 1004.378, duration: 0.080, ease: "none" }, 1.870);
+  tl.to("#el-y", { x: 230.180, y: 964.686, duration: 0.360, ease: "power2.inOut" }, 1.950);
+  tl.to("#el-y", { x: 230.197, y: 960.588, duration: 0.120, ease: "none" }, 2.310);
+  tl.to("#el-y", { x: 230.239, y: 956.790, duration: 0.120, ease: "none" }, 2.430);
+  tl.to("#el-y", { x: 230.315, y: 952.691, duration: 0.120, ease: "none" }, 2.550);
+  tl.to("#el-y", { x: 230.325, y: 952.228, duration: 0.014, ease: "none" }, 2.670);
+  tl.to("#el-y", { scale: 0.9, duration: 0.07, ease: "power2.out" }, 2.614);
+  tl.to("#el-y", { scale: 1, duration: 0.16, ease: "power2.out" }, 2.704);
+  tl.to("#el-y", { x: 910.200, y: 1310.400, duration: 0.420, ease: "power2.inOut" }, 2.864);
+  tl.to("#el-y", { x: 220.513, y: 792.908, duration: 0.420, ease: "power3.out" }, 4.035);
+  tl.to("#el-y", { x: 221.146, y: 789.192, duration: 0.120, ease: "none" }, 4.455);
+  tl.to("#el-y", { x: 221.838, y: 785.093, duration: 0.120, ease: "none" }, 4.575);
+  tl.to("#el-y", { x: 222.454, y: 781.397, duration: 0.120, ease: "none" }, 4.695);
+  tl.to("#el-y", { x: 223.125, y: 777.320, duration: 0.120, ease: "none" }, 4.815);
+  tl.to("#el-y", { x: 223.727, y: 773.596, duration: 0.120, ease: "none" }, 4.935);
+  tl.to("#el-y", { x: 223.992, y: 771.941, duration: 0.050, ease: "none" }, 5.055);
+  tl.to("#el-y", { x: 231.340, y: 1006.818, duration: 0.360, ease: "power2.inOut" }, 5.125);
+  tl.to("#el-y", { x: 231.125, y: 1003.348, duration: 0.120, ease: "none" }, 5.485);
+  tl.to("#el-y", { x: 230.895, y: 999.196, duration: 0.120, ease: "none" }, 5.605);
+  tl.to("#el-y", { x: 230.717, y: 995.490, duration: 0.120, ease: "none" }, 5.725);
+  tl.to("#el-y", { x: 230.549, y: 991.393, duration: 0.120, ease: "none" }, 5.845);
+  tl.to("#el-y", { x: 230.494, y: 989.850, duration: 0.040, ease: "none" }, 5.965);
+  tl.to("#el-y", { x: 668.186, y: 751.277, duration: 0.360, ease: "power2.inOut" }, 6.005);
+  tl.to("#el-y", { x: 668.800, y: 747.502, duration: 0.120, ease: "none" }, 6.365);
+  tl.to("#el-y", { x: 669.460, y: 743.508, duration: 0.120, ease: "none" }, 6.485);
+  tl.to("#el-y", { x: 670.084, y: 739.780, duration: 0.120, ease: "none" }, 6.605);
+  tl.to("#el-y", { x: 670.752, y: 735.836, duration: 0.120, ease: "none" }, 6.725);
+  tl.to("#el-y", { x: 671.364, y: 732.257, duration: 0.102, ease: "none" }, 6.845);
+  tl.to("#el-y", { scale: 0.9, duration: 0.07, ease: "power2.out" }, 6.877);
+  tl.to("#el-y", { scale: 1, duration: 0.16, ease: "power2.out" }, 6.967);
+  tl.to("#el-y", { x: 910.200, y: 1310.400, duration: 0.420, ease: "power2.inOut" }, 7.127);
+  tl.to("#el-y", { x: 660.229, y: 1068.858, duration: 0.420, ease: "power3.out" }, 8.299);
+  tl.to("#el-y", { x: 659.533, y: 1064.482, duration: 0.120, ease: "none" }, 8.719);
+  tl.to("#el-y", { x: 658.971, y: 1061.012, duration: 0.120, ease: "none" }, 8.839);
+  tl.to("#el-y", { x: 658.286, y: 1056.849, duration: 0.120, ease: "none" }, 8.959);
+  tl.to("#el-y", { x: 657.580, y: 1052.623, duration: 0.120, ease: "none" }, 9.079);
+  tl.to("#el-y", { x: 656.939, y: 1048.826, duration: 0.120, ease: "none" }, 9.199);
+  tl.to("#el-y", { x: 656.627, y: 1046.999, duration: 0.050, ease: "none" }, 9.319);
+  tl.to("#el-y", { x: 663.882, y: 780.257, duration: 0.360, ease: "power2.inOut" }, 9.389);
+  tl.to("#el-y", { x: 664.465, y: 775.961, duration: 0.120, ease: "none" }, 9.749);
+  tl.to("#el-y", { x: 664.967, y: 772.383, duration: 0.120, ease: "none" }, 9.869);
+  tl.to("#el-y", { x: 665.524, y: 768.519, duration: 0.120, ease: "none" }, 9.989);
+  tl.to("#el-y", { x: 666.127, y: 764.458, duration: 0.120, ease: "none" }, 10.109);
+  tl.to("#el-y", { x: 666.310, y: 763.242, duration: 0.040, ease: "none" }, 10.229);
+  tl.to("#el-y", { x: 229.676, y: 730.831, duration: 0.360, ease: "power2.inOut" }, 10.269);
+  tl.to("#el-y", { x: 230.102, y: 726.957, duration: 0.120, ease: "none" }, 10.629);
+  tl.to("#el-y", { x: 230.518, y: 722.955, duration: 0.120, ease: "none" }, 10.749);
+  tl.to("#el-y", { x: 230.885, y: 719.211, duration: 0.120, ease: "none" }, 10.869);
+  tl.to("#el-y", { x: 231.262, y: 715.100, duration: 0.120, ease: "none" }, 10.989);
+  tl.to("#el-y", { x: 231.423, y: 713.243, duration: 0.064, ease: "none" }, 11.109);
+  tl.to("#el-y", { scale: 0.9, duration: 0.07, ease: "power2.out" }, 11.103);
+  tl.to("#el-y", { scale: 1, duration: 0.16, ease: "power2.out" }, 11.193);
+  tl.to("#el-y", { x: 910.200, y: 1310.400, duration: 0.420, ease: "power2.inOut" }, 11.353);
+  tl.to("#el-y", { x: 220.501, y: 792.979, duration: 0.420, ease: "power3.out" }, 12.522);
+  tl.to("#el-y", { x: 221.221, y: 788.750, duration: 0.120, ease: "none" }, 12.942);
+  tl.to("#el-y", { x: 221.832, y: 785.132, duration: 0.120, ease: "none" }, 13.062);
+  tl.to("#el-y", { x: 222.504, y: 781.096, duration: 0.120, ease: "none" }, 13.182);
+  tl.to("#el-y", { x: 223.148, y: 777.174, duration: 0.120, ease: "none" }, 13.302);
+  tl.to("#el-y", { x: 223.751, y: 773.447, duration: 0.120, ease: "none" }, 13.422);
+  tl.to("#el-y", { x: 224.026, y: 771.725, duration: 0.050, ease: "none" }, 13.542);
+  tl.to("#el-y", { x: 654.473, y: 1034.513, duration: 0.360, ease: "power2.inOut" }, 13.612);
+  tl.to("#el-y", { x: 653.774, y: 1030.500, duration: 0.120, ease: "none" }, 13.972);
+  tl.to("#el-y", { x: 653.164, y: 1026.999, duration: 0.120, ease: "none" }, 14.092);
+  tl.to("#el-y", { x: 652.475, y: 1023.043, duration: 0.120, ease: "none" }, 14.212);
+  tl.to("#el-y", { x: 651.807, y: 1019.204, duration: 0.120, ease: "none" }, 14.332);
+  tl.to("#el-y", { x: 651.592, y: 1017.964, duration: 0.040, ease: "none" }, 14.452);
+  tl.to("#el-y", { x: 230.223, y: 978.350, duration: 0.360, ease: "power2.inOut" }, 14.492);
+  tl.to("#el-y", { x: 230.187, y: 974.459, duration: 0.120, ease: "none" }, 14.852);
+  tl.to("#el-y", { x: 230.181, y: 970.650, duration: 0.120, ease: "none" }, 14.972);
+  tl.to("#el-y", { x: 230.203, y: 966.746, duration: 0.120, ease: "none" }, 15.092);
+  tl.to("#el-y", { x: 230.259, y: 962.540, duration: 0.120, ease: "none" }, 15.212);
+  tl.to("#el-y", { x: 230.325, y: 959.290, duration: 0.108, ease: "none" }, 15.332);
+  tl.to("#el-y", { scale: 0.9, duration: 0.07, ease: "power2.out" }, 15.369);
+  tl.to("#el-y", { scale: 1, duration: 0.16, ease: "power2.out" }, 15.459);
+  tl.to("#el-y", { x: 1180, y: 2050, rotation: -24, duration: 0.300, ease: "power3.in" }, 15.689);
+  tl.set("#kamera", { transformOrigin: "378.000px 12.000px" }, 0);
+  tl.to("#kamera", { scale: 1.08, duration: 0.34, ease: "power3.out" }, 2.724);
+  tl.to("#kamera", { scale: 1, duration: 0.42, ease: "power2.inOut" }, 3.455);
+  tl.to("#kamera", { scale: 1.08, duration: 0.34, ease: "power3.out" }, 6.987);
+  tl.to("#kamera", { scale: 1, duration: 0.42, ease: "power2.inOut" }, 7.719);
+  tl.to("#kamera", { scale: 1.08, duration: 0.34, ease: "power3.out" }, 11.213);
+  tl.to("#kamera", { scale: 1, duration: 0.42, ease: "power2.inOut" }, 11.942);
+  tl.to("#kamera", { scale: 1.08, duration: 0.34, ease: "power3.out" }, 15.479);
+  tl.to("#kamera", { scale: 1, duration: 0.42, ease: "power2.inOut" }, 16.389);
+  tl.to("#kart", { scale: 0.56, y: 198.000, duration: 0.6, ease: "power3.inOut" }, 17.739);
+  tl.to("#kart", { filter: "blur(6px)", duration: 0.3, ease: "power2.in" }, 17.739);
+  tl.to("#kart", { filter: "blur(0px)", duration: 0.3, ease: "power2.out" }, 18.039);
+  tl.to("#parilti", { opacity: 0.55, duration: 0.6, ease: "power2.inOut" }, 17.739);
+  tl.fromTo("#tel-sol", { x: 210, y: 70, rotation: 0, opacity: 0 }, { x: 0, y: 0, rotation: -8, opacity: 1, duration: 0.7, ease: "expo.out" }, 18.119);
+  tl.fromTo("#tel-sag", { x: -210, y: 70, rotation: 0, opacity: 0 }, { x: 0, y: 0, rotation: 8, opacity: 1, duration: 0.7, ease: "expo.out" }, 18.119);
+  tl.fromTo("#ikon", { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.4)" }, 18.039);
+  tl.fromTo("#ad .k", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.14, stagger: 0.08, ease: "power2.out" }, 18.119);
+  tl.fromTo(".rozet", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.07, ease: "expo.out" }, 18.289);
+  tl.fromTo("#cumle .k", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, stagger: 0.075, ease: "power2.out" }, 18.339);
+  tl.fromTo("#play", { scale: 0.86, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(1.4)" }, 18.789);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

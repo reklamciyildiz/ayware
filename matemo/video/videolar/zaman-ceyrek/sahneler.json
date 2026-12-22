@@ -1,0 +1,15 @@
+{
+  "baslik": "Zaman Kulesi: çeyrek geçe, çeyrek kala, 3'er saniye",
+  "giris": "Veliye reklam (10 Aralık 2026). Kareler son render'dan: 2. sınıf, Orta, Gizli Saatler, tohum 25; dört saat de doğru çözüldü. 22,8 saniye, 1080×1920, oyunun kendi sesleri, müzik yok (paylaşırken eklenir).",
+  "sahneler": [
+    [0.0, "0,0 sn", "İlk kare kanca: <em>Saat kaç? 3 saniyen var</em>. Saat 6:15, dört sözlü şık."],
+    [1.3, "0,3–2,3 sn", "Parmak tuzak şıklarda gezinir: yediyi çeyrek geçiyor, yediye çeyrek var. Parça boşalır."],
+    [2.75, "2,3–3,1 sn", "Doğru şık, sonra “Kontrol et”; parça son saniyede mercan."],
+    [3.9, "3,1–4,7 sn", "Oyun doğru şıkkı yakar (✓), kamera açıklamaya iner: <em>Yelkovan 3'ü gösteriyor, akrep 6 sayısını biraz geçmiş.</em>"],
+    [5.6, "4,7–7,7 sn", "7:45, <em>Çeyrek var mı, geçiyor mu? 😬</em>"],
+    [10.4, "9,4–12,4 sn", "12:15, <em>Akrep nerede? 👀</em>"],
+    [15.2, "14,0–17,0 sn", "12:45, <em>On ikiye mi, bire mi?</em> Doğrusu bire çeyrek var."],
+    [18.6, "17,6–19,4 sn", "<em>Kaçını bildin? 👇</em> Son açıklama ekranda donar."],
+    [22.5, "19,4–22,8 sn", "Kapanış: kart küçülüp iner, 2. sınıf ekranları; <em>Saati oynayarak öğrensin.</em>, Google Play."]
+  ]
+}

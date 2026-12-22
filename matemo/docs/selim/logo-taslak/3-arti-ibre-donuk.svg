@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="zemin" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#1B3C80"/><stop offset=".6" stop-color="#0C1A47"/><stop offset="1" stop-color="#060C26"/></radialGradient>
+    <linearGradient id="pirinc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE39A"/><stop offset=".45" stop-color="#D9A441"/><stop offset="1" stop-color="#7C5218"/></linearGradient>
+    <linearGradient id="pirinc2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3CF72"/><stop offset="1" stop-color="#9A6A22"/></linearGradient>
+    <radialGradient id="kadran" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#FFF8E7"/><stop offset=".8" stop-color="#EBDDBE"/><stop offset="1" stop-color="#CDB98F"/></radialGradient>
+    <linearGradient id="kirmizi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6B57"/><stop offset=".5" stop-color="#E8392B"/><stop offset="1" stop-color="#B3221A"/></linearGradient>
+    <linearGradient id="celik" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3B5A9A"/><stop offset=".5" stop-color="#1E3770"/><stop offset="1" stop-color="#132552"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#zemin)"/>
+  <ellipse cx="32" cy="57.5" rx="17" ry="2.4" fill="#000" opacity=".45"/>
+  <path d="M28.6 11.2a3.4 3.4 0 1 1 6.8 0" fill="none" stroke="url(#pirinc2)" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="29.3" y="10.8" width="5.4" height="3.6" rx="1.2" fill="url(#pirinc)"/>
+  <circle cx="32" cy="34" r="21.5" fill="url(#pirinc)"/>
+  <circle cx="32" cy="34" r="21.5" fill="none" stroke="#5E3D10" stroke-width=".6" opacity=".6"/>
+  <circle cx="32" cy="34" r="18.2" fill="#6B4613"/>
+  <circle cx="32" cy="34" r="17.4" fill="url(#kadran)"/>
+  <line x1="32" y1="14.2" x2="32" y2="16.4" stroke="#7C6A48" stroke-width="0.7" transform="rotate(0.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(22.5 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(45.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(67.5 32 34)"/><line x1="32" y1="14.2" x2="32" y2="16.4" stroke="#7C6A48" stroke-width="0.7" transform="rotate(90.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(112.5 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(135.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(157.5 32 34)"/><line x1="32" y1="14.2" x2="32" y2="16.4" stroke="#7C6A48" stroke-width="0.7" transform="rotate(180.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(202.5 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(225.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(247.5 32 34)"/><line x1="32" y1="14.2" x2="32" y2="16.4" stroke="#7C6A48" stroke-width="0.7" transform="rotate(270.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(292.5 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(315.0 32 34)"/><line x1="32" y1="14.6" x2="32" y2="15.6" stroke="#7C6A48" stroke-width="0.45" transform="rotate(337.5 32 34)"/>
+  <g transform="rotate(-18 32 34)"><path d="M32 18.2 L35.6 30.4 L35.6 37.6 L32 49.8 L28.4 37.6 L28.4 30.4 Z" fill="url(#celik)"/>
+  <path d="M32 18.2 L35.6 30.4 L32 34 L28.4 30.4 Z" fill="url(#kirmizi)"/>
+  <rect x="20.4" y="30.4" width="23.2" height="7.2" rx="2.2" fill="url(#celik)"/>
+  <path d="M32 18.2 L35.6 30.4 H28.4 Z" fill="url(#kirmizi)"/>
+  </g>
+  <circle cx="32" cy="34" r="2.6" fill="url(#pirinc)"/><circle cx="31.4" cy="33.3" r=".8" fill="#FFF3C4" opacity=".8"/>
+  <path d="M19.5 27.5a14 14 0 0 1 12-9.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+</svg>

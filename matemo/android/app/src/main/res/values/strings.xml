@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Matematik Macerası</string>
+    <string name="title_activity_main">Matematik Macerası</string>
+    <string name="package_name">com.yigit033.matematikmacarasi</string>
+    <string name="custom_url_scheme">com.yigit033.matematikmacarasi</string>
+</resources>

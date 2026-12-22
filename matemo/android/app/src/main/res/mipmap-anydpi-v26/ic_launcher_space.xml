@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Kotlin app's space icon (Profil → Uygulama ikonu), taken as it is. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_math_space_background" />
+    <foreground android:drawable="@drawable/ic_math_space_foreground" />
+    <monochrome android:drawable="@drawable/ic_math_space_foreground" />
+</adaptive-icon>

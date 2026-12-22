@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Ayware's panel: dark (Selim works in dark panels; a light theme can come later as a second set of these values).
+ * Ayware's panel: dark by default (panels are dark here), light as a second set of the same values (`data-theme="light"`
+ * on <html>, chosen in the account menu; lib/theme.ts).
  * The names are Speys Business' (`app-*`, `brand`), so the pages taken from there read the same. One accent: Matemo's
  * yellow, with dark ink on it.
  */
@@ -17,6 +18,16 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+html[data-theme="light"] {
+  --color-app-bg: #f6f6f8;
+  --color-app-surface: #ffffff;
+  --color-app-surface-muted: #e9e9ee;
+  --color-app-border: #dedee4;
+  --color-app-text: #17171b;
+  --color-app-muted: #6b6b76;
+  color-scheme: light;
+}
+
 html {
   color-scheme: dark;
   background: var(--color-app-bg);
@@ -27,6 +38,28 @@ body {
   min-height: 100dvh;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+/* A record's side panel comes in from the right; a window rises from the bottom on a phone. Not with reduced motion. */
+@keyframes panel-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel-in {
+    animation: panel-in 0.2s ease-out;
+  }
+  .sheet-in {
+    animation: sheet-in 0.2s ease-out;
+  }
 }
 
 /*

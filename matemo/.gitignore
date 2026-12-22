@@ -1,0 +1,12 @@
+node_modules/
+.next/
+# Static build for the phone app (`frontend/out`, Capacitor's webDir).
+out/
+next-env.d.ts
+*.tsbuildinfo
+.env.local
+.DS_Store
+# Finished phone files.
+dist/
+# Wrangler's local state.
+.wrangler/

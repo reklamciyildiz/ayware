@@ -1,0 +1,360 @@
+<!doctype html>
+<!--
+  Matematik Macerası store images (7 December 2026), after what the best children's apps do on the stores
+  (speys-local data/research/tasarim/magaza-gorselleri-cocuk-uygulamalari.md: Prodigy, Khan Academy Kids, Duolingo ABC):
+  every frame its own bright colour from the app's icon (never the screens' navy), a headline of two to four words, the
+  real screen in Speys' iPhone frame running off the bottom edge, and the app's own characters big in front of it
+  (Selim, 7 December 2026: the cream frames were not liked; "yap").
+
+  - Screens: screens/tr-<name>.png, 390×844 @3 (space 390×620), the real app from the dev server, filled with seed.ts's
+    made-up child (capture.mjs).
+  - Characters: the explorer's drawn costumes with the backdrop between his legs cleared (explorers.mjs → art/), the
+    space game's pictures (frontend/public), the other avatars' animations drawn once into art/ (art.mjs).
+  - Play's feature graphic has no phone (Google Play: device imagery is to be avoided, the name and line in the middle,
+    a bright ground): the name and line in the middle, characters on both sides.
+  - Each headline says what the child gets, not how a screen is handled (rules.speys.site/ui).
+
+  Open it in a browser: the bar picks the format; frames download one by one or all at once. The same files from the
+  command line: sh store/store-images.sh. After new screens or art: sh store/store-images.sh screens.
+
+  One frame: ?one=1&fmt=play&n=1&lang=tr  ·  fmt: play (432×768 @2.5 → 1080×1920) · feature (1024×500 @1)
+  · ios (402×874 @3 → 1206×2622) · ipad (1032×1376 @2 → 2064×2752)
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matematik Macerası mağaza görselleri</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;700;900&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  :root { --navy: #0b1f44; }
+  body { font-family: 'Roboto', system-ui, sans-serif; background: #04101f; }
+  body.one { background: transparent; }
+  .board { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; align-items: flex-start; }
+
+  /* Each frame its own bright colour (--bg) */
+  .slide { position: relative; overflow: hidden; width: var(--w); height: var(--h); color: #fff;
+    /* Not flat (Selim, 7 December 2026: "arka plan çok düz"): light from the top, a little shade at the bottom */
+    background: radial-gradient(120% 60% at 50% 0%, rgb(255 255 255 / .28), transparent 70%),
+      linear-gradient(transparent 45%, rgb(0 0 0 / .2)), var(--bg); }
+  /* The app's own material behind it all: the four operations and the equals sign, big and faint (as on its icon) */
+  .deco { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .top { position: relative; z-index: 4; padding: var(--pad-t) var(--pad-x) 0; text-align: center; }
+  .logo { display: inline-flex; align-items: center; gap: calc(var(--logo) * .55); }
+  .logo img { width: calc(var(--logo) * 2.1); height: calc(var(--logo) * 2.1); border-radius: 22%; }
+  .logo b { font-weight: 900; font-size: calc(var(--logo) * 1.2); letter-spacing: -.005em; }
+  .logo + h1 { margin-top: calc(var(--gap) * .8); }
+  /* Lettered like the app's mark (its icon's "MATEMATİK MACERASI"): a chunky round face, a navy edge and a step of
+     depth under it (Selim, 7 December 2026: white flat headlines "güzel olmadı"); white, since the mark's yellow on the
+     orange, pink and yellow grounds "çok anlaşılmıyor" (it stays on the feature graphic's blue). Titan One, picked among six
+     faces set in Turkish (Lilita One, Fredoka and Bowlby One have no ğ of their own). The edge is text-shadow, which
+     html2canvas draws too. */
+  h1 { font-family: 'Titan One', system-ui, sans-serif; font-size: var(--head); line-height: 1.08; font-weight: 400;
+    color: #fff; text-wrap: balance; --e: .06em; --d: #0b1f44;
+    text-shadow: var(--e) 0 var(--d), calc(var(--e) * -1) 0 var(--d), 0 var(--e) var(--d), 0 calc(var(--e) * -1) var(--d),
+      var(--e) var(--e) var(--d), calc(var(--e) * -1) var(--e) var(--d), var(--e) calc(var(--e) * -1) var(--d),
+      calc(var(--e) * -1) calc(var(--e) * -1) var(--d), 0 .13em var(--d), var(--e) .13em var(--d), calc(var(--e) * -1) .13em var(--d); }
+  .sub { margin-top: calc(var(--gap) * .5); font-family: 'Titan One', system-ui, sans-serif; font-size: var(--sub); line-height: 1.2;
+    font-weight: 400; color: #fff; --e: .06em; --d: #0b1f44;
+    text-shadow: var(--e) 0 var(--d), calc(var(--e) * -1) 0 var(--d), 0 var(--e) var(--d), 0 calc(var(--e) * -1) var(--d), 0 .12em var(--d); }
+  /* Other ways to set the headline, picked on the bar (?ht=): Selim, 7 December 2026, "başka seçenek olabilir" */
+  /* Navy letters, nothing round them */
+  .ht-navy h1, .ht-navy .sub { color: var(--navy); text-shadow: none; }
+  .ht-navy .feature h1, .ht-navy .feature .sub { color: #fff; }
+  /* White letters on a navy strip, line by line */
+  .ht-band h1, .ht-band .sub { text-shadow: none; }
+  .ht-band h1 span, .ht-band .sub span { background: var(--navy); border-radius: .22em; padding: .02em .3em .08em;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ht-band h1 { line-height: 1.32; }
+  .ht-band .sub { margin-top: calc(var(--gap) * .7); }
+  /* White letters lifted off the ground by a soft dark step, no edge */
+  .ht-lift h1 { text-shadow: 0 .07em 0 rgb(0 0 0 / .28), 0 .16em .3em rgb(0 0 0 / .18); }
+  .ht-lift .sub { text-shadow: 0 .07em 0 rgb(0 0 0 / .25); }
+  /* Roboto Black, the app's own letters, navy */
+  .ht-plain h1, .ht-plain .sub { font-family: 'Roboto', system-ui, sans-serif; font-weight: 900; color: var(--navy); text-shadow: none; letter-spacing: -.015em; }
+  .ht-plain .feature h1, .ht-plain .feature .sub { color: #fff; }
+
+  /* The app's characters, standing on the bottom edge in front of the phone */
+  .cast { position: absolute; z-index: 3; bottom: 0; display: block; transform: translateX(-50%); }
+  .cast.flip { transform: translateX(-50%) scaleX(-1); }
+
+  /* The phone: Speys' landing frame (speys/frontend/components/device/IosDeviceChrome.tsx, StorePreviewDeviceFrame +
+     PhoneScreen + LandingPhoneScreenshot): its 268×548 screen, 6 px bezel, Dynamic Island, 9:41 status bar, home line.
+     Every size is that frame's at --k (1 = the landing's), --sc the chrome's scale (screen width / 430). Whole, never cut
+     at the frame's edge (rules/ui.md). No box-shadow: html2canvas paints a white box around it. */
+  .phone { position: absolute; width: calc(280px * var(--k)); height: calc(560px * var(--k)); padding: calc(6px * var(--k));
+    border-radius: calc(32px * var(--k)); background: #09090b; border: 1px solid #27272a; --sc: calc(var(--k) * .6233); }
+  .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(24px * var(--k));
+    /* The status bar on the screen's top colour; under a screen shorter than the phone (space), its bottom colour */
+    background: linear-gradient(var(--band, #000) 50%, var(--foot, var(--band, #000)) 50%); }
+  /* The app's screen starts under the status bar, its top colour runs up behind it (as the app draws under it) */
+  .shot { position: absolute; left: 0; top: calc(47px * var(--sc)); width: 100%; display: block; }
+  /* The tab bar or bottom button: the same screenshot's last strip, kept at the bottom (LandingPhoneScreenshot) */
+  .pin { position: absolute; left: 0; right: 0; bottom: 0; background-repeat: no-repeat; background-size: 100% auto; background-position: bottom; }
+  .island { position: absolute; z-index: 3; top: calc(11px * var(--sc)); left: 50%; width: calc(110px * var(--sc)); height: calc(30px * var(--sc));
+    margin-left: calc(-55px * var(--sc)); border-radius: 999px; background: #000; }
+  .island i { position: absolute; left: calc(18px * var(--sc)); top: 50%; width: calc(8.5px * var(--sc)); height: calc(8.5px * var(--sc));
+    margin-top: calc(-4.25px * var(--sc)); border-radius: 50%; background: #0f172a; border: 1px solid rgb(255 255 255 / .12); }
+  .status { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: calc(47px * var(--sc)); padding: 0 calc(32px * var(--sc));
+    display: flex; align-items: center; justify-content: space-between; color: var(--status, #fff); }
+  .status span { font-family: system-ui, -apple-system, sans-serif; font-weight: 600; font-size: calc(14.5px * var(--sc)); }
+  .status img { height: calc(11.5px * var(--sc)); }
+  .home { position: absolute; z-index: 2; bottom: calc(8px * var(--sc)); left: 50%; width: calc(134px * var(--sc)); height: calc(5px * var(--sc));
+    margin-left: calc(-67px * var(--sc)); border-radius: 999px; background: var(--status, #fff); opacity: .9; }
+
+  .play { --w: 432px;  --h: 768px;  --pad-t: 34px; --pad-x: 24px; --logo: 13px; --gap: 18px; --head: 40px; --sub: 22px; }
+  .ios  { --w: 402px;  --h: 874px;  --pad-t: 52px; --pad-x: 22px; --logo: 14px; --gap: 22px; --head: 42px; --sub: 23px; }
+  .ipad { --w: 1032px; --h: 1376px; --pad-t: 90px; --pad-x: 140px; --logo: 26px; --gap: 40px; --head: 84px; --sub: 40px; }
+
+  /* Play's feature graphic: the app's own sky (its world gradient), the name and line in the middle */
+  .feature { --w: 1024px; --h: 500px; --gap: 26px; --head: 58px; --sub: 22px;
+    background: radial-gradient(120% 90% at 50% 0%, #0ea5e9 0%, #0369a1 45%, #082240 100%); }
+  .ht-edge .feature h1 { color: #ffd23f; }
+  .feature .top { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); width: 480px; padding: 0; }
+  .feature .mark { width: 76px; height: 76px; border-radius: 18px; display: block; margin: 0 auto 18px; }
+
+
+  /* Download bar */
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 20px; background: rgba(6, 19, 46, .96); border-bottom: 1px solid rgba(255, 255, 255, .08); color: #e6f1fb; font-size: 13px; }
+  .bar b { font-size: 14px; margin-right: auto; }
+  .group { display: flex; background: rgba(255, 255, 255, .06); border-radius: 10px; padding: 3px; }
+  .group button { font: inherit; font-weight: 700; border: 0; cursor: pointer; border-radius: 8px; padding: 7px 12px; color: #b4d0ed; background: none; }
+  .group button.on { background: #e6f1fb; color: #082240; }
+  .btn { font: inherit; font-weight: 700; border: 0; cursor: pointer; border-radius: 8px; background: #ffd775; color: #082240; padding: 9px 16px; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.mini { background: rgba(255, 255, 255, .08); color: #e6f1fb; padding: 5px 10px; font-size: 12px; }
+  .slot-head { display: flex; justify-content: space-between; align-items: center; }
+  .note { width: 100%; color: #8fb0d0; font-size: 12px; line-height: 1.5; }
+  .slot { display: flex; flex-direction: column; gap: 8px; color: #8fb0d0; font-size: 12px; font-weight: 700; }
+  .scaled { zoom: var(--preview, .5); }
+  .board.ipad-on { --preview: .3; }
+</style>
+</head>
+<body>
+<script src="store-images-screens.js"></script>
+<script>
+// [screen: screens/<lang>-<screen>.png, pin: the height of its bottom bar (tab bar, bottom button) in CSS pixels at
+//  390 × 844, kept at the phone's bottom; 0 when the screen has none, bg: the frame's colour, cast: the characters in
+//  front, [art, centre x as a share of the width, height as a share of the frame's height, flipped]]
+// A game first, the one that moves most, under what the app is (Selim, 7 December 2026: "Oyunlarla matematik, 1.
+// sınıftan 8. sınıfa"); then the day's path, the clock tower, a lesson, the games, the avatars. Headlines of two to
+// four words, what the child gets (the clock tower's "turn the hands" was "saçma", and reading the clock is not the
+// point: "matematiği oynayarak öğren").
+const FRAMES = [
+  { screen: "space", pin: 0, bg: "#f2711c", cast: [["explorer-space", .16, .4], ["meteor_3", .91, .1, false, .6]],
+    tr: ["Oyunlarla matematik", "1. sınıftan 8. sınıfa"] },
+  { screen: "daily", pin: 0, bg: "#1f9d55", cast: [["explorer-forest", .84, .4, true]],
+    tr: ["Her gün yeni bir patika"] },
+  { screen: "time", pin: 0, bg: "#e8456b", cast: [["avatar-2", .08, .24]],
+    tr: ["Matematiği oynayarak öğren"] },
+  { screen: "lesson", pin: 104, bg: "#8b55e0", cast: [["avatar-5", .9, .3]],
+    tr: ["Konuyu adım adım öğren"] },
+  { screen: "games", pin: 76, bg: "#0e9f8e", cast: [["explorer-classic", .16, .4]],
+    tr: ["11 oyun, her sınıfa"] },
+  { screen: "avatars", pin: 0, bg: "#f59e0b", cast: [["avatar-2", .11, .27], ["avatar-5", .89, .3]],
+    tr: ["Yıldız topla, karakter aç"] },
+];
+const q = new URLSearchParams(location.search);
+let fmt = q.get("fmt") || "play", lang = q.get("lang") || "tr", ht = q.get("ht") || "edge";
+// The headline's ways (see the CSS)
+const HT = [["edge", "Kenarlı beyaz"], ["band", "Lacivert şerit"], ["lift", "Gölgeli beyaz"], ["navy", "Lacivert"], ["plain", "Roboto lacivert"]];
+// The app's mark (frontend/app/icon.png) and name
+const logo = () => `<div class="logo"><img src="${window.LOGO || "../frontend/app/icon.png"}" alt=""><b>Matematik Macerası</b></div>`;
+// Sizes of the frames, for the signs behind them
+const SIZE = { play: [432, 768], ios: [402, 874], ipad: [1032, 1376], feature: [1024, 500] };
+// + − × ÷ = drawn as shapes (no font: html2canvas draws an SVG as a picture), scattered the same way every time for a
+// frame (seed), faint white, a little turned
+function deco(kind, seed) {
+  const [w, h] = SIZE[kind];
+  let r = seed * 9301 + 49297;
+  const rand = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const sign = (t, s) => {
+    const b = s * 0.22, round = `rx="${b / 2}"`;
+    const bar = (y) => `<rect x="${-s / 2}" y="${y - b / 2}" width="${s}" height="${b}" ${round}/>`;
+    const post = `<rect x="${-b / 2}" y="${-s / 2}" width="${b}" height="${s}" ${round}/>`;
+    if (t === 0) return bar(0) + post;
+    if (t === 1) return bar(0);
+    if (t === 2) return `<g transform="rotate(45)">${bar(0) + post}</g>`;
+    if (t === 3) return bar(0) + `<circle cy="${-s * 0.34}" r="${b * 0.7}"/><circle cy="${s * 0.34}" r="${b * 0.7}"/>`;
+    return bar(-s * 0.2) + bar(s * 0.2);
+  };
+  const unit = Math.min(w, h);
+  const cols = kind === "feature" ? 7 : 4, rows = Math.round((cols * h) / w);
+  let out = "";
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const x = ((i + 0.2 + rand() * 0.6) * w) / cols, y = ((j + 0.2 + rand() * 0.6) * h) / rows;
+    const s = unit * (0.07 + rand() * 0.07), t = Math.floor(rand() * 5), turn = (rand() - 0.5) * 40;
+    out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})">${sign(t, s)}</g>`;
+  }
+  return `<svg class="deco" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><g fill="#fff" fill-opacity=".12">${out}</g></svg>`;
+}
+// The characters: from store-images-screens.js (data: addresses), else from disk
+// (the explorer from art/ too: explorers.mjs cleared the backdrop left between his legs)
+const ART_FILE = (name) => /^(ship|meteor_\d)$/.test(name) ? `../frontend/public/space/${name}.webp` : `art/${name}.png`;
+const artImage = (name) => window.ART?.[name] || ART_FILE(name);
+// [art, x, h, flip, bottom: how high it floats, as a share of the frame's height]
+const cast = ([name, x, h, flip, up = 0]) =>
+  `<img class="cast${flip ? " flip" : ""}" src="${artImage(name)}" alt="" style="left:${x * 100}%;height:${h * 100}%;bottom:${up * 100}%">`;
+// From store-images-screens.js (data: addresses), else from disk; Turkish when there is no screen in the language.
+const screenImage = (screen) => window.SCREENS?.[`${lang}-${screen}`] || window.SCREENS?.[`tr-${screen}`] || `screens/${lang}-${screen}.png`;
+const FORMAT = {
+  play:    { name: "Play · 1080×1920",             scale: 2.5, file: "play-phone",       type: "image/png" },
+  ios:     { name: "App Store · iPhone 1206×2622", scale: 3,   file: "app-store-iphone", type: "image/jpeg" },
+  ipad:    { name: "iPad · 2064×2752",             scale: 2,   file: "app-store-ipad",   type: "image/jpeg" },
+  feature: { name: "Play öne çıkan · 1024×500",    scale: 1,   file: "play-feature",     type: "image/png" },
+};
+
+// iOS' signal, wifi and battery (IosStatusIcons), one image so html2canvas draws it as it is
+const statusIcons = (color) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 57 12"><g fill="${color}"><rect x="0" y="8.5" width="3" height="3" rx=".8"/><rect x="4.5" y="6.5" width="3" height="5" rx=".8"/><rect x="9" y="4" width="3" height="7.5" rx=".8"/><rect x="13.5" y="1.5" width="3" height="10" rx=".8"/><path transform="translate(21 .5)" fill-rule="evenodd" d="M7.5 11C8.2 11 8.7 10.5 8.7 9.8C8.7 9.1 8.2 8.6 7.5 8.6C6.8 8.6 6.3 9.1 6.3 9.8C6.3 10.5 6.8 11 7.5 11ZM11.1 7.4C9.1 5.4 5.9 5.4 3.9 7.4L5.1 8.6C6.4 7.3 8.6 7.3 9.9 8.6L11.1 7.4ZM13.5 5C10.2 1.7 4.8 1.7 1.5 5L2.7 6.2C5.3 3.6 9.7 3.6 12.3 6.2L13.5 5ZM15 2.5C10.9 -1.6 4.1 -1.6 0 2.5L1.2 3.7C4.6 0.3 10.4 0.3 13.8 3.7L15 2.5Z"/><rect x="40.5" y="2.5" width="18" height="7.5" rx="1.5" transform="translate(-3 -.25)"/></g><rect x="36" y="0.75" width="21" height="11" rx="3.5" fill="none" stroke="${color}" stroke-opacity=".35"/></svg>`);
+const phone = (f) => `<div class="phone" data-screen="${f.screen}"><div class="screen">
+    <img class="shot" src="${screenImage(f.screen)}" alt="">
+    ${f.pin ? `<div class="pin" style="background-image:url('${screenImage(f.screen)}')" data-pin="${f.pin}"></div>` : ""}
+    <div class="status"><span>9:41</span><img src="${statusIcons("#fff")}" alt=""></div><div class="island"><i></i></div><div class="home"></div>
+  </div></div>`;
+function frame(kind, n) {
+  const f = FRAMES[n - 1], [head, sub] = f[lang] || f.tr;
+  return `<section class="slide ${kind}" id="frame-${n}" style="--bg:${f.bg}">${deco(kind, n)}<div class="top"><h1><span>${head}</span></h1>${sub ? `<p class="sub"><span>${sub}</span></p>` : ""}</div>${phone(f)}${f.cast.map(cast).join("")}</section>`;
+}
+// Play's feature graphic: no phone (Google Play), the app's mark, name and line in the middle, the explorer in his
+// three costumes and two of the space game's meteors on both sides.
+const FEATURE_CAST = [["explorer-space", .12, .86], ["meteor_1", .27, .17, false, .66], ["meteor_4", .04, .13, false, .76],
+  ["explorer-forest", .78, .78, true], ["explorer-classic", .91, .9, true]];
+function feature() {
+  return `<section class="slide feature" id="frame-feature">${deco("feature", 7)}<div class="top"><img class="mark" src="${window.LOGO || "../frontend/app/icon.png"}" alt=""><h1><span>Matematik Macerası</span></h1><p class="sub"><span>Oyunlarla matematik,<br>1. sınıftan 8. sınıfa</span></p></div>${FEATURE_CAST.map(cast).join("")}</section>`;
+}
+// The phone starts right under the text, centred (beside it on the feature graphic), and runs off the bottom edge:
+// about a fifth of it is cut so the screen is shown big (Selim, 7 December 2026: "tamını göstermeye gerek yok,
+// biraz aşağıda olsun")
+const SHOWN = 0.8;
+function fit() {
+  document.querySelectorAll(".slide:not(.feature)").forEach((sl) => {
+    const ph = sl.querySelector(".phone");
+    const gap = parseFloat(getComputedStyle(sl).getPropertyValue("--gap"));
+    const W = sl.clientWidth, H = sl.clientHeight;
+    // The same line on every frame of the format, under the tallest text (Selim, 7 December 2026: "her telefon aynı
+    // hizada olsun")
+    const y = textBottom(sl) + gap * 1.4;
+    const h = Math.min((H - y) / SHOWN, W * 0.8 * 2);
+    place(ph, (W - (h / 560) * 280) / 2, y, h);
+  });
+}
+function place(ph, x, y, h) {
+  ph.style.setProperty("--k", h / 560);
+  Object.assign(ph.style, { top: y + "px", left: x + "px" });
+  const screenW = (h / 560) * 268;
+  const pin = ph.querySelector(".pin");
+  if (pin) pin.style.height = (+pin.dataset.pin * screenW) / 390 + "px";
+  paintBand(ph);
+}
+// Where the tallest text of the format ends: every frame's text laid out once, out of sight, in a slide of that size
+const tallest = {};
+function textBottom(sl) {
+  const kind = [...sl.classList].find((c) => c !== "slide");
+  if (tallest[kind] == null) {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden";
+    probe.innerHTML = FRAMES.map((_, i) => frame(kind, i + 1)).join("");
+    document.body.append(probe);
+    tallest[kind] = Math.max(...[...probe.querySelectorAll(".top")].map((t) => t.offsetTop + t.offsetHeight));
+    probe.remove();
+  }
+  return tallest[kind];
+}
+// The status bar sits on the screen's own top colour, its text white or black by it
+function paintBand(ph) {
+  const img = ph.querySelector(".shot");
+  const go = () => {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 4; c.height = 2;
+      const x = c.getContext("2d");
+      x.drawImage(img, 0, 0, img.naturalWidth, 3, 0, 0, 4, 1);
+      x.drawImage(img, 0, img.naturalHeight - 3, img.naturalWidth, 3, 0, 1, 4, 1);
+      const [r, g, b] = x.getImageData(1, 0, 1, 1).data;
+      const [fr, fg, fb] = x.getImageData(0, 1, 1, 1).data;
+      ph.style.setProperty("--band", `rgb(${r} ${g} ${b})`);
+      ph.style.setProperty("--foot", `rgb(${fr} ${fg} ${fb})`);
+      const light = 0.299 * r + 0.587 * g + 0.114 * b > 160;
+      ph.style.setProperty("--status", light ? "#000" : "#fff");
+      ph.querySelector(".status img").src = statusIcons(light ? "#000" : "#fff");
+    } catch { /* a file:// image the canvas can't read: black band */ }
+  };
+  if (img.complete && img.naturalWidth) go(); else img.addEventListener("load", go, { once: true });
+}
+
+/* ---------- Download ---------- */
+const fileName = (n) => n === "feature" ? `matematik-${lang}-${FORMAT.feature.file}.png`
+  : `matematik-${lang}-${FORMAT[fmt].file}-${String(n).padStart(2, "0")}.${FORMAT[fmt].type === "image/jpeg" ? "jpg" : "png"}`;
+
+async function download(n) {
+  const b = n === "feature" ? FORMAT.feature : FORMAT[fmt];
+  await document.fonts.ready;
+  const el = document.getElementById(`frame-${n}`), box = el.closest(".scaled");
+  // The preview is small; back to 1 while drawing (html2canvas overlaps zoomed text)
+  if (box) box.style.zoom = 1;
+  let canvas;
+  try {
+    // Opaque: App Store refuses images with alpha
+    canvas = await html2canvas(el, { scale: b.scale, useCORS: true, logging: false, backgroundColor: getComputedStyle(el).backgroundColor });
+  } finally {
+    if (box) box.style.zoom = "";
+  }
+  const a = document.createElement("a");
+  a.download = fileName(n);
+  a.href = canvas.toDataURL(b.type, .92);
+  a.click();
+}
+async function downloadAll(btn) {
+  const label = btn.textContent;
+  btn.disabled = true;
+  const order = [...FRAMES.map((_, i) => i + 1), ...(fmt === "play" ? ["feature"] : [])];
+  for (const [i, n] of order.entries()) {
+    btn.textContent = `${i + 1} / ${order.length} hazırlanıyor…`;
+    try { await download(n); } catch (e) { console.error(n, e); alert("İndirilemedi: " + e.message); break; }
+    // So the browser doesn't block files coming one after another
+    await new Promise((r) => setTimeout(r, 450));
+  }
+  btn.textContent = label;
+  btn.disabled = false;
+}
+
+function draw() {
+  document.body.className = `ht-${ht}`;
+  for (const k in tallest) delete tallest[k];
+  const pick = (key, value, options) => `<div class="group">${options.map(([k, y]) => `<button class="${value === k ? "on" : ""}" data-${key}="${k}">${y}</button>`).join("")}</div>`;
+  const head = (n, name) => `<div class="slot-head"><span>${name}</span><button class="btn mini" data-download="${n}">İndir</button></div>`;
+  document.body.innerHTML = `<div class="bar"><b>Matematik Macerası mağaza görselleri</b>
+      ${pick("fmt", fmt, [["play", "Play"], ["ios", "App Store · iPhone"], ["ipad", "iPad"]])}
+      ${pick("ht", ht, HT)}
+      <button class="btn" data-all>Hepsini indir (${FRAMES.length + (fmt === "play" ? 1 : 0)})</button>
+      <p class="note">${FORMAT[fmt].name}, ${FORMAT[fmt].type === "image/jpeg" ? "JPEG (App Store alfa kanallı PNG'yi reddediyor)" : "PNG"}.
+        Play seçiliyken öne çıkan görsel (1024×500) de iner. Yazılar, renkler ve karakterler dosyadaki FRAMES listesinde; ekranlar screens/, karakterler art/ ve frontend/public.
+        Ekranlar ya da karakterler değişince <code>sh store/store-images.sh screens</code>; bütün dosyalar bir seferde: <code>sh store/store-images.sh</code>.</p></div>
+    <div class="board${fmt === "ipad" ? " ipad-on" : ""}">
+      ${fmt === "play" ? `<div class="slot">${head("feature", "ÖNE ÇIKAN")}<div class="scaled">${feature()}</div></div>` : ""}
+      ${FRAMES.map((_, i) => `<div class="slot">${head(i + 1, String(i + 1).padStart(2, "0"))}<div class="scaled">${frame(fmt, i + 1)}</div></div>`).join("")}
+    </div>`;
+  fit();
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (t?.dataset.fmt) { fmt = t.dataset.fmt; draw(); }
+  else if (t?.dataset.ht) { ht = t.dataset.ht; draw(); }
+  else if (t?.dataset.download) download(t.dataset.download === "feature" ? "feature" : +t.dataset.download).catch((err) => alert("İndirilemedi: " + err.message));
+  else if (t && "all" in t.dataset) downloadAll(t);
+});
+// Measured again once Roboto is in: the text's height (and so the phones' line) changes with the font
+document.fonts.ready.then(() => { for (const k in tallest) delete tallest[k]; fit(); });
+if (q.get("one")) {
+  document.body.className = `one ht-${ht}`;
+  document.body.innerHTML = fmt === "feature" ? feature() : frame(fmt, +q.get("n") || 1);
+  fit();
+} else {
+  draw();
+}
+</script>
+</body>
+</html>

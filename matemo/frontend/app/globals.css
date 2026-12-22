@@ -1,0 +1,712 @@
+@import "tailwindcss";
+
+/*
+ * The Kotlin app's own look, kept (HomeThemeColors.kt, GalaxyPaint, BalloonPalette): a blue sea-and-sky world, dark navy
+ * cards, gold stars, the green quest button. What the rewrite removes is the clutter (paragraphs on screen, capitals,
+ * emoji), not the identity. Each game keeps its own scene and its own button colour, as in the Kotlin app.
+ */
+:root {
+  --ink: #ffffff;
+  --ink-soft: #b4d0ed;
+  --muted: #7a9bbf;
+  --card: rgb(10 37 64 / 0.92);
+  --line: #1e3a60;
+  --tone: #11365f;
+  --chosen: #2c649e;
+  --accent: #22c55e;
+  --accent-ink: #ffffff;
+  --gold: #ffd775;
+  --world: linear-gradient(180deg, #0284c7 0%, #0369a1 38%, #082240 100%);
+  --world-end: #082240;
+  color-scheme: dark;
+}
+
+/* Uzay Macerası (GalaxyPaint): night blue, gold buttons, teal lines. */
+.space {
+  --ink: #eaf7ff;
+  --ink-soft: #aed0ee;
+  --card: #18295b;
+  --line: rgb(174 208 238 / 0.3);
+  --tone: #172f5b;
+  --chosen: #28617c;
+  --accent: #ffd775;
+  --accent-ink: #070d2c;
+  --world: linear-gradient(180deg, #132e69 0%, #070d2c 55%, #03091b 100%);
+  --world-end: #03091b;
+}
+
+/* Balon Macerası (BalloonPalette): day sky into deep blue, gold buttons. */
+.balloon {
+  --ink: #f6fcff;
+  --ink-soft: #bdd8f0;
+  --card: #153a68;
+  --line: rgb(156 233 255 / 0.3);
+  --tone: #153a68;
+  --chosen: #2c6987;
+  --accent: #ffd888;
+  --accent-ink: #081b42;
+  --world: linear-gradient(180deg, #125f9a 0%, #081b42 60%, #06132e 100%);
+  --world-end: #06132e;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-card: var(--card);
+  --color-tone: var(--tone);
+  --color-chosen: var(--chosen);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-gold: var(--gold);
+  /* The Kotlin app's type: Android's own (Roboto), heavy weights for titles. */
+  --font-sans: system-ui, Roboto, "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  /* The top bar reaches the screen's edges (HeaderBar); a desktop scrollbar must not make that a sideways scroll. */
+  overflow-x: clip;
+  background: #082240;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+.world {
+  background: var(--world);
+  background-attachment: fixed;
+}
+
+/*
+ * A bar that stays at the top while the page scrolls under it (a tab's title): the world's own picture at the same
+ * place, so the bar is invisible until something passes under it. The page scrolls inside a full-height <main>, so the
+ * bar's box starts where the world does.
+ */
+.world-top {
+  background-image: var(--world);
+  background-size: 100% 100dvh;
+  background-repeat: no-repeat;
+}
+
+/*
+ * The start bar that stays at the bottom of a lobby: the world's bottom colour, fading in at its top edge, so what
+ * scrolls under it does not show through around the button. (6 December 2026: the unfinished-run card showed behind
+ * the start button.)
+ */
+.dock {
+  background: linear-gradient(180deg, transparent, var(--world-end) 1.25rem);
+}
+
+/*
+ * The status bar and the home indicator: nothing goes under them (rules.speys.site/ui → Ayrıntılar). `safe-top` and
+ * `safe-bottom` are the inset alone; with a padding of its own an element uses `pt-safe-N` / `pb-safe-N`, the inset plus
+ * N spacing steps. (`safe-top` beside `pt-2` dropped the `pt-2`: the plain class wins over Tailwind's utility layer.)
+ */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe-* {
+  padding-top: calc(env(safe-area-inset-top) + var(--spacing) * --value(integer));
+}
+@utility pb-safe-* {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--spacing) * --value(integer));
+}
+
+/*
+ * A row scrolled sideways (cards, chips), rules.speys.site/ui → Ayrıntılar (7 December 2026, Öğren's journeys):
+ * - it moves sideways only: `overflow-x: auto` alone turns the other axis to `auto` too (CSS can't keep it `visible`),
+ *   so a pixel of border, shadow or padding past the row made it scroll up and down as well;
+ * - it runs to the screen's edges, but its first card starts on the page's text line and its last ends there: the
+ *   bleed and the padding are `--strip-pad` (the page's own side padding), and snapping keeps the same space
+ *   (`scroll-padding`), else a snap pulls the first card to the edge;
+ * - a vertical swipe goes to the page; no scrollbar.
+ */
+.strip {
+  --strip-pad: 1rem;
+  margin-inline: calc(-1 * var(--strip-pad));
+  padding-inline: var(--strip-pad);
+  scroll-padding-inline: var(--strip-pad);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+
+/* Pressed feedback instead of hover colours. */
+.press {
+  transition: transform 120ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/*
+ * A level slider in the app's colours: the browser's own track stays grey under accent-color, a patch on the night
+ * blue (rules.speys.site/ui → Tema). The filled part comes from --fill (0-100%), set by the page.
+ */
+.level {
+  --fill: 50%;
+  --level-on: #22c55e;
+  --level-off: rgb(180 208 237 / 0.18);
+  appearance: none;
+  height: 1.75rem;
+  background: transparent;
+  cursor: pointer;
+}
+.level::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--level-on) var(--fill), var(--level-off) var(--fill));
+}
+.level::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: -0.4375rem;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.level::-moz-range-track {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--level-off);
+}
+.level::-moz-range-progress {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--level-on);
+}
+.level::-moz-range-thumb {
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+.level:focus-visible {
+  outline: none;
+}
+.level:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgb(34 197 94 / 0.35);
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+.anim-sheet {
+  animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.anim-fade {
+  animation: fade-in 180ms ease-out;
+}
+.anim-pop {
+  animation: pop-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The launch art (components/LaunchSplash.tsx, the Kotlin app's BrandedLaunchSplash): in every page's HTML, drawn only
+   when the head script marked a cold launch of the phone app. The Kotlin sizes: the bar 69% wide, 17px, a 1.5px gold
+   edge; the words 25px, 72px over the bottom; the light sweeps in 1450ms; a 460ms fade. */
+.launch-splash {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  background: #072447 url("/launch/splash.webp") center / cover no-repeat;
+  transition: opacity 460ms ease;
+  touch-action: none;
+  user-select: none;
+}
+html[data-splash] .launch-splash {
+  display: flex;
+}
+.launch-splash[data-fading] {
+  opacity: 0;
+}
+.launch-text {
+  color: #fff0ca;
+  font-size: 25px;
+  font-weight: 800;
+  text-align: center;
+  text-shadow: 0 2px 8px rgb(7 36 71 / 0.6);
+}
+.launch-bar {
+  position: relative;
+  width: 69%;
+  height: 17px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1.5px solid #ffcd6f;
+  border-radius: 9999px;
+  background: #102e58;
+}
+.launch-bar > span {
+  display: block;
+  width: 31%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(255 229 143 / 0), #fff6ca, #ffc554, rgb(255 218 128 / 0));
+  animation: launch-sweep 1450ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes launch-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(323%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-bar > span {
+    animation-duration: 3s;
+  }
+}
+
+
+/* Avatars (Kotlin: Avatar3CharacterStage's pulse, Avatar3ExplorerArtwork's idle bob). */
+@keyframes avatar-pulse {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes avatar-bob {
+  from {
+    transform: translateY(-2px);
+  }
+  to {
+    transform: translateY(2px);
+  }
+}
+.anim-pulse {
+  animation: avatar-pulse 1.55s ease-in-out infinite alternate;
+}
+.anim-bob {
+  animation: avatar-bob 1.8s ease-in-out infinite alternate;
+}
+
+/* The day's chest opening (components/daily/ChestOpening.tsx): rays turn behind it, it wiggles while it waits, shakes
+   hard when tapped, the lid bursts with a flash, each star flies from its mouth to its slot and lands with a bounce. */
+.chest-rays {
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgb(255 215 117 / 0.28) 0deg 10deg, transparent 10deg 30deg);
+  mask-image: radial-gradient(circle, #000 25%, transparent 68%);
+  animation: chest-turn 14s linear infinite;
+  transition: opacity 400ms;
+}
+@keyframes chest-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.chest-wiggle {
+  display: block;
+  transform-origin: 50% 90%;
+  animation: chest-wiggle 1.6s ease-in-out infinite;
+}
+@keyframes chest-wiggle {
+  0%,
+  62%,
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+  70% {
+    transform: rotate(-5deg) translateY(-6px);
+  }
+  78% {
+    transform: rotate(5deg) translateY(-6px);
+  }
+  86% {
+    transform: rotate(-3deg) translateY(-2px);
+  }
+  94% {
+    transform: rotate(2deg);
+  }
+}
+.chest-shake {
+  display: block;
+  transform-origin: 50% 90%;
+  animation: chest-shake 520ms ease-in forwards;
+}
+@keyframes chest-shake {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  20% {
+    transform: scale(1.04, 0.94) rotate(-7deg);
+  }
+  40% {
+    transform: scale(1.06, 0.92) rotate(7deg);
+  }
+  60% {
+    transform: scale(1.08, 0.9) rotate(-8deg);
+  }
+  80% {
+    transform: scale(1.1, 0.88) rotate(8deg);
+  }
+  100% {
+    transform: scale(1.12, 0.86) rotate(0);
+  }
+}
+.chest-open {
+  display: block;
+  transform-origin: 50% 90%;
+  animation: chest-open 420ms cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes chest-open {
+  from {
+    transform: scale(0.88, 1.14) translateY(-14px);
+  }
+}
+.chest-flash {
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgb(255 230 150 / 0.8) 35%, transparent 70%);
+  animation: chest-flash 650ms ease-out forwards;
+  pointer-events: none;
+}
+@keyframes chest-flash {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.chest-fly {
+  animation: chest-fly 560ms cubic-bezier(0.3, 0, 0.3, 1) forwards;
+}
+@keyframes chest-fly {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.2), calc(var(--dy) * 0.2 - 60px)) scale(1.5);
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+}
+.chest-land {
+  display: block;
+  animation: chest-land 320ms cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+@keyframes chest-land {
+  from {
+    transform: scale(1.5);
+  }
+}
+.chest-hint {
+  animation: avatar-pulse 0.9s ease-in-out infinite alternate;
+}
+/* The explorer on the home page's path card (components/daily/DailyPath.tsx DailyCard): he breathes, sways a little,
+   hops now and then (his shadow shrinks under him), and his bubble floats. */
+.explorer-breathe {
+  transform-origin: 50% 100%;
+  animation: explorer-breathe 2.6s ease-in-out infinite;
+}
+@keyframes explorer-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.012, 1.024);
+  }
+}
+.explorer-sway {
+  transform-origin: 50% 100%;
+  animation: explorer-sway 4.4s ease-in-out infinite alternate;
+}
+@keyframes explorer-sway {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+.explorer-hop {
+  transform-origin: 50% 100%;
+  animation: explorer-hop 5.5s ease-in-out infinite;
+}
+@keyframes explorer-hop {
+  0%,
+  76%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  79% {
+    transform: translateY(0) scale(1.04, 0.95);
+  }
+  84% {
+    transform: translateY(-9%) scale(0.98, 1.03) rotate(-3deg);
+  }
+  89% {
+    transform: translateY(0) scale(1.03, 0.97);
+  }
+  92% {
+    transform: translateY(-3%) rotate(1deg);
+  }
+  95% {
+    transform: translateY(0);
+  }
+}
+.explorer-shadow {
+  animation: explorer-shadow 5.5s ease-in-out infinite;
+}
+@keyframes explorer-shadow {
+  0%,
+  76%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  84% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  89% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+.explorer-bubble {
+  animation:
+    pop-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    explorer-float 3.2s ease-in-out 260ms infinite alternate;
+}
+@keyframes explorer-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explorer-breathe,
+  .explorer-sway,
+  .explorer-hop,
+  .explorer-shadow,
+  .explorer-bubble {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chest-rays,
+  .chest-wiggle,
+  .chest-hint {
+    animation: none;
+  }
+}
+
+/* Balloon game: clouds drift, popped balloons burst (Kotlin: BalloonSkyArena, FlyingBalloon). */
+@keyframes cloud-sway {
+  0%,
+  100% {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(9px);
+  }
+}
+.cloud-sway {
+  animation: cloud-sway 9s ease-in-out infinite;
+}
+@keyframes burst-dot {
+  to {
+    transform: translate(var(--dx), var(--dy)) scale(0.3);
+    opacity: 0;
+  }
+}
+@keyframes burst-ring {
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+.burst-dot {
+  animation: burst-dot 430ms ease-out forwards;
+}
+.burst-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burst-ring 430ms ease-out forwards;
+}
+
+/* Dört İşlem (OperationsHubActivity): sea blue into night, gold, the chosen level in violet. */
+.ops {
+  --ink: #f4fcff;
+  --ink-soft: #b7ddf5;
+  --card: #152f60;
+  --line: rgb(102 230 250 / 0.35);
+  --tone: #112956;
+  --chosen: #5a4389;
+  --accent: #ffd775;
+  --accent-ink: #071d3b;
+  --world: linear-gradient(180deg, #0876ae 0%, #142660 50%, #071d3b 100%);
+  --world-end: #071d3b;
+}
+
+/* Örüntü Ormanı (ForestPalette): teal forest into deep night, jade lines, gold. */
+.forest {
+  --ink: #f6fbf7;
+  --ink-soft: #c8e5df;
+  --card: #173f66;
+  --line: rgb(105 229 198 / 0.45);
+  --tone: #244d79;
+  --chosen: #387c84;
+  --accent: #ffd77c;
+  --accent-ink: #0c254d;
+  --world: linear-gradient(180deg, #148aa6 0%, #166b7e 40%, #0c254d 100%);
+  --world-end: #0c254d;
+}
+/* Orman Keşfi (ForestAdventureScreen's ForestPalette): deep green into night, teal stones, gold lines, emerald when laid. */
+.woods {
+  --ink: #fff6e4;
+  --ink-soft: #cfe3d6;
+  --card: rgb(6 28 26 / 0.86);
+  --line: rgb(249 203 114 / 0.45);
+  --tone: #165e50;
+  --chosen: #137a53;
+  --accent: #f9cb72;
+  --accent-ink: #19342d;
+  --gold: #f9cb72;
+  --wrong: #9b4033;
+  --world: linear-gradient(180deg, #103b32 0%, #0b2b25 50%, #061c1a 100%);
+  --world-end: #061c1a;
+}
+@keyframes slot-glow {
+  50% {
+    border-color: rgb(255 215 124 / 0.4);
+  }
+}
+.slot-glow {
+  animation: slot-glow 2.1s ease-in-out infinite;
+}
+
+/* Matematik Labirenti (MazeColors): ocean blue into night, teal lines, gold gates. */
+.maze {
+  --ink: #f6faff;
+  --ink-soft: #bcd8e9;
+  --card: #164469;
+  --line: rgb(131 238 219 / 0.45);
+  --tone: #1d668d;
+  --chosen: #2e7181;
+  --accent: #ffd479;
+  --accent-ink: #071b37;
+  --world: linear-gradient(180deg, #124675 0%, #0d3157 50%, #071b37 100%);
+  --world-end: #071b37;
+}
+/* Sayı Avı (NumberHuntV3Screen): sea blue into deep ink, amber lines, mint for what was found. */
+.hunt {
+  --ink: #fff5dc;
+  --ink-soft: #d1e6ef;
+  --card: rgb(8 28 48 / 0.94);
+  --line: rgb(255 208 117 / 0.45);
+  --tone: #19567d;
+  --chosen: #17765e;
+  --accent: #ffd075;
+  --accent-ink: #081c30;
+  --world: linear-gradient(180deg, #17607f 0%, #123f5e 45%, #081c30 100%);
+  --world-end: #081c30;
+}
+/* Kesir Kristalleri (FractionCrystalPalette): blue sky into navy, teal crystal light, gold. */
+.crystal {
+  --ink: #f1f9ff;
+  --ink-soft: #c7dcf2;
+  --card: #173a68;
+  --line: rgb(100 236 244 / 0.55);
+  --tone: #203e72;
+  --chosen: #316da0;
+  --accent: #ffd980;
+  --accent-ink: #081a3d;
+  --world: linear-gradient(180deg, #1379b7 0%, #124680 45%, #081a3d 100%);
+  --world-end: #081a3d;
+}
+/* Geometri Kalesi (GeometryCastleScreen): sea blue into deep ink, mint lines, gold. */
+.geometry {
+  --ink: #ffffff;
+  --ink-soft: #e9f7f5;
+  --card: #17455e;
+  --line: rgb(126 241 218 / 0.5);
+  --tone: #194a6f;
+  --chosen: #3b8580;
+  --accent: #ffd78a;
+  --accent-ink: #0f2940;
+  --world: linear-gradient(180deg, #166b94 0%, #0d3659 50%, #09233e 100%);
+  --world-end: #09233e;
+}
+/* Zaman Kulesi (TimeStyle): sky blue into night ink, ice lines, gold. */
+.time {
+  --ink: #f5faff;
+  --ink-soft: #c9e5f5;
+  --card: #1c3f7b;
+  --line: rgb(117 241 246 / 0.5);
+  --tone: #193d70;
+  --chosen: #337db0;
+  --accent: #ffd98a;
+  --accent-ink: #091b42;
+  --world: linear-gradient(180deg, #117fb4 0%, #154a87 45%, #091b42 100%);
+  --world-end: #091b42;
+}
+/* Pazar Simülatörü (MarketAdventureScreen): sky blue into deep sea, turquoise lines, warm orange for money. */
+.market {
+  --ink: #ffffff;
+  --ink-soft: #fff5dc;
+  --card: #255f7a;
+  --line: rgb(81 228 203 / 0.55);
+  --tone: #215775;
+  --chosen: #377f77;
+  --accent: #ffd87d;
+  --accent-ink: #2c3c4c;
+  --world: linear-gradient(180deg, #1e799d 0%, #165170 50%, #102d4b 100%);
+  --world-end: #102d4b;
+}

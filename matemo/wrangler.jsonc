@@ -1,0 +1,17 @@
+// Cloudflare Workers, static assets only: the static export (`frontend/out`, `MM_MOBILE=1`, the same files the phone
+// app carries) is published. Address: matematik.speys.site. Deploy (in this folder): `bun run deploy` (build, then wrangler).
+{
+  "name": "matematik-macerasi",
+  // speys.site is on the "Selim@speys.app's Account" account (like rules.speys.site and the customer previews).
+  "account_id": "66672b2c59577985ea9a830442dc79fa",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./frontend/out",
+    // /learn/lesson/add_10 → add_10.html: every page is its own file in the export.
+    "html_handling": "auto-trailing-slash",
+    // Next's export writes its own 404 page.
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "routes": [{ "pattern": "matematik.speys.site", "zone_name": "speys.site", "custom_domain": true }]
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Kotlin app's mm_splash_navy: the system splash's background, the same navy as the launch art under it
+         (frontend/components/LaunchSplash.tsx), so the two follow each other without a flash. -->
+    <color name="mm_splash_navy">#072447</color>
+</resources>

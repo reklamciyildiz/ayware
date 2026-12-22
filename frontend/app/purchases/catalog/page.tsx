@@ -83,7 +83,7 @@ function CatalogPage() {
 
   const data = catalog.data;
   const newButton = (kind: Kind) => (
-    <button type="button" onClick={() => open(`new:${kind}`)} className="flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-bold text-app-muted hover:text-app-text">
+    <button type="button" onClick={() => open(`new:${kind}`)} className="flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
       <Plus size={13} weight="bold" />
       {t(`catalog.new.${kind}`)}
     </button>
@@ -194,7 +194,7 @@ function ItemPanel({ item, catalog, onClose, onOpen }: { item: string; catalog: 
   }
 
   const editButton = !editing && (
-    <button type="button" onClick={() => setEditing(true)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-app-text">
+    <button type="button" onClick={() => setEditing(true)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
       {t("edit")}
     </button>
   );
@@ -677,13 +677,13 @@ function OfferingForm({
                   aria-label={t("fields.packageKey")}
                   className={`${field} font-mono`}
                 />
-                <button type="button" aria-label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-app-text disabled:opacity-30">
+                <button type="button" aria-label={t("moveUp")} disabled={i === 0} onClick={() => move(i, -1)} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40 disabled:opacity-30">
                   <ArrowUp size={13} weight="bold" />
                 </button>
-                <button type="button" aria-label={t("moveDown")} disabled={i === packages.length - 1} onClick={() => move(i, 1)} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-app-text disabled:opacity-30">
+                <button type="button" aria-label={t("moveDown")} disabled={i === packages.length - 1} onClick={() => move(i, 1)} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40 disabled:opacity-30">
                   <ArrowDown size={13} weight="bold" />
                 </button>
-                <button type="button" aria-label={t("remove")} onClick={() => setPackages((list) => list.filter((_, j) => j !== i))} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-red-500">
+                <button type="button" aria-label={t("remove")} onClick={() => setPackages((list) => list.filter((_, j) => j !== i))} className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40">
                   <Trash size={13} weight="bold" />
                 </button>
               </div>
@@ -727,7 +727,7 @@ function OfferingForm({
             <button
               type="button"
               onClick={() => setPackages((list) => [...list, { key: "", playProduct: "", playPlan: "", appleProduct: "", testPrice: "" }])}
-              className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border border-dashed border-app-border py-3 text-xs font-bold text-app-muted hover:text-app-text"
+              className="flex w-full cursor-pointer items-center justify-center gap-1 rounded-xl border border-dashed border-app-border py-3 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40"
             >
               <Plus size={13} weight="bold" />
               {t("catalog.addPackage")}

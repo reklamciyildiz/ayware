@@ -1,0 +1,7 @@
+---
+description: Matemo — bu depoda çalışırken CLAUDE.md
+globs: **/*
+alwaysApply: false
+---
+
+Matematik Macerası / Matemo. Değişiklikten önce bu klasördeki `CLAUDE.md` oku. Cursor Project Rules’ta bu kökün `CLAUDE.md` kuralı **Always** ise kapat.

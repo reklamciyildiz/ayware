@@ -45,6 +45,10 @@
       "teamBar": "Kurumun ekibinin gördüğü gibi",
       "see": "Kurum olarak gör",
       "back": "Yönetici görünümüne dön"
+    },
+    "theme": {
+      "light": "Açık tema",
+      "dark": "Koyu tema"
     }
   },
   "appPurchases": {

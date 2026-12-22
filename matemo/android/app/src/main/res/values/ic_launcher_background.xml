@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The navy at the edge of the brand icon's picture (the explorer and his dog), under it on the launcher. -->
+    <color name="ic_launcher_background">#0E1E36</color>
+    <!-- The Kotlin app's first icon's blue (its ic_launcher_background), for the "Klasik" icon. -->
+    <color name="ic_classic_background">#2196F3</color>
+</resources>

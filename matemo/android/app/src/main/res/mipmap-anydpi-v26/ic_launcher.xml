@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The explorer and his dog (Selim, 9 December 2026), the same picture as the iOS icon and the web's. No monochrome
+     layer: a painted picture has no one-colour shape, so themed icons show it in colour. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_brand_foreground" />
+</adaptive-icon>

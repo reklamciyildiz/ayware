@@ -1,7 +1,7 @@
 {
   "name": "ayware",
   "private": true,
-  "description": "Ayware: run the backend from here without entering backend/ (the scripts find it themselves)",
+  "description": "Ayware's monorepo: backend/ (Encore), frontend/ (panel), matemo/ (Matemo). One bun install here for all three.",
   "scripts": {
     "dev": "bun scripts/dev.ts",
     "db:start": "bun scripts/db.ts start",
@@ -9,6 +9,19 @@
     "db:reset": "bun scripts/db.ts reset",
     "migrate": "bun scripts/migrate.ts",
     "test": "bun run --cwd backend test",
-    "admin": "bun scripts/admin.ts"
-  }
+    "admin": "bun scripts/admin.ts",
+    "ios": "bun scripts/app.ts ios",
+    "apk": "bun scripts/app.ts apk",
+    "mobile": "bun scripts/app.ts mobile",
+    "ota": "bun scripts/app.ts ota",
+    "deploy": "bun scripts/app.ts deploy"
+  },
+  "workspaces": [
+    "backend",
+    "frontend",
+    "matemo"
+  ],
+  "trustedDependencies": [
+    "supabase"
+  ]
 }

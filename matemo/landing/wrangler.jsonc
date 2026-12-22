@@ -1,0 +1,18 @@
+// Matemo's landing page: Cloudflare Workers, static assets only (`dist/`, laid out by `scripts/deploy-landing.ts`, every
+// file under /matemo/). Address matemo.speys.site; visitors see it at speys.app/matemo (Speys' `next.config.ts` rewrite).
+// Deploy (in the repo's root): `bun run landing:deploy`.
+{
+  "name": "matemo-landing",
+  // speys.site is on the "Selim@speys.app's Account" account, like matematik.speys.site.
+  "account_id": "66672b2c59577985ea9a830442dc79fa",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // /matemo/privacy → matemo/privacy.html, /matemo → matemo.html.
+    "html_handling": "auto-trailing-slash",
+    // The nearest 404.html: dist/matemo/404.html, Next's own not-found page.
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": false,
+  "routes": [{ "pattern": "matemo.speys.site", "zone_name": "speys.site", "custom_domain": true }]
+}

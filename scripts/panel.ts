@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 /**
- * Ayware's panel (`frontend/`) on its own port, 5250, or a spare when that is taken. `bun run dev` starts it with the
+ * Ayware's panel (`frontend/`) on its own port, 5250, or a spare when that is taken. `bun run dev admin` starts it with the
  * backend (scripts/dev.ts); `bun scripts/panel.ts` alone starts only the panel. Only ports in the
  * backend's CORS list (`backend/encore.app`) and at Speys (`SIGN_IN_CLIENTS` → `ayware-panel`) work: anywhere else the
  * API and "Speys ile giriş" refuse it. Who has which port: speys-local/data/product/portlar/portlar.json.
@@ -59,7 +59,9 @@ if (!port) {
 }
 
 console.log(`Ayware panel: http://localhost:${port}`);
-if (port !== HOME) console.log(`Port ${HOME} (the panel's own) is taken: on ${port} the sign-in is not the one on ${HOME}, sign in again there.`);
-const child = spawn("npx", ["next", "dev", "-p", String(port)], { cwd: APP_DIR, stdio: "inherit" });
+if (port !== HOME && !asked) console.log(`Port ${HOME} (the panel's own) is taken: on ${port} the sign-in is not the one on ${HOME}, sign in again there.`);
+// The package's own `next`, not `npx`: inside the Ayware workspace npx runs from the workspace root and Next then
+// finds no `app/` (17 December 2026).
+const child = spawn(path.join(APP_DIR, "node_modules/.bin/next"), ["dev", "-p", String(port)], { cwd: APP_DIR, stdio: "inherit" });
 child.on("exit", (code) => process.exit(code ?? 0));
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => child.kill(signal));

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="zemin" cx="50%" cy="30%" r="80%"><stop offset="0" stop-color="#1B3C80"/><stop offset=".6" stop-color="#0C1A47"/><stop offset="1" stop-color="#060C26"/></radialGradient>
+    <linearGradient id="pirinc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FBE39A"/><stop offset=".45" stop-color="#D9A441"/><stop offset="1" stop-color="#7C5218"/></linearGradient>
+    <linearGradient id="pirinc2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3CF72"/><stop offset="1" stop-color="#9A6A22"/></linearGradient>
+    <radialGradient id="kadran" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#FFF8E7"/><stop offset=".8" stop-color="#EBDDBE"/><stop offset="1" stop-color="#CDB98F"/></radialGradient>
+    <linearGradient id="kirmizi" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF6B57"/><stop offset=".5" stop-color="#E8392B"/><stop offset="1" stop-color="#B3221A"/></linearGradient>
+    <linearGradient id="celik" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3B5A9A"/><stop offset=".5" stop-color="#1E3770"/><stop offset="1" stop-color="#132552"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#zemin)"/>
+  <ellipse cx="32" cy="57.5" rx="17" ry="2.4" fill="#000" opacity=".45"/>
+  <path d="M28.6 11.2a3.4 3.4 0 1 1 6.8 0" fill="none" stroke="url(#pirinc2)" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="29.3" y="10.8" width="5.4" height="3.6" rx="1.2" fill="url(#pirinc)"/>
+  <circle cx="32" cy="34" r="21.5" fill="url(#pirinc)"/>
+  <circle cx="32" cy="34" r="21.5" fill="none" stroke="#5E3D10" stroke-width=".6" opacity=".6"/>
+  <circle cx="32" cy="34" r="18.2" fill="#6B4613"/>
+  <circle cx="32" cy="34" r="17.4" fill="url(#kadran)"/>
+  
+  <g font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="900" fill="#3A2B12" text-anchor="middle" font-size="6.2">
+    <text x="32" y="23.6">+</text><text x="43.4" y="36.1">×</text><text x="32" y="48.6">−</text><text x="20.6" y="36.1">÷</text></g>
+  <path d="M32 21.6 L34.6 34 L32 46.4 L29.4 34 Z" fill="url(#celik)" transform="rotate(38 32 34)"/>
+  <path d="M32 21.6 L34.6 34 H29.4 Z" fill="url(#kirmizi)" transform="rotate(38 32 34)"/>
+  <circle cx="32" cy="34" r="2.2" fill="url(#pirinc)"/>
+  <path d="M19.5 27.5a14 14 0 0 1 12-9.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+</svg>

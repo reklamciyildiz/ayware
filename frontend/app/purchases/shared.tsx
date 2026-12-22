@@ -258,7 +258,7 @@ export function Empty({ title, body, art, onArtClick, artLabel }: { title: strin
     <div className="flex flex-col items-center px-6 py-14 text-center">
       {art &&
         (onArtClick ? (
-          <button type="button" aria-label={artLabel ?? title} onClick={onArtClick} className="cursor-pointer rounded-2xl p-3 hover:opacity-80">
+          <button type="button" aria-label={artLabel ?? title} onClick={onArtClick} className="cursor-pointer rounded-2xl p-3 transition-transform hover:-translate-y-0.5 active:translate-y-0">
             {art}
           </button>
         ) : (
@@ -302,7 +302,7 @@ export function Section({ title, count, actions, children }: { title: string; co
   );
 }
 
-/** Short work: a window in the middle; Esc or a tap outside closes it. */
+/** Short work: a window in the middle; on a phone a bottom sheet. Esc or a tap outside closes it. */
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const t = useTranslations("appPurchases");
   useEffect(() => {
@@ -311,16 +311,16 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[6000] flex items-center justify-center bg-black/60 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[6000] flex items-end justify-center bg-black/60 sm:items-center sm:p-4" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
-        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-app-border bg-app-bg p-6 shadow-2xl"
+        className="sheet-in max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border border-b-0 border-app-border bg-app-bg p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:max-w-md sm:rounded-2xl sm:border-b sm:pb-6"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="text-lg font-black tracking-tight text-app-text">{title}</p>
-          <button type="button" aria-label={t("close")} onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-app-text">
+          <button type="button" aria-label={t("close")} onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40">
             <X size={16} weight="bold" />
           </button>
         </div>
@@ -332,7 +332,8 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 
 /**
  * A record's detail: a panel on the right, under the top bar; the list stays where it is and usable (no dimming, as in
- * Speys Business' side window). The menu (⋯) and the close button share the title row.
+ * Speys Business' side window). Wide enough, the page makes room for it (`data-side-panel`, components/Shell.tsx);
+ * narrower, it opens over the page. The menu (⋯) and the close button share the title row.
  */
 export function SidePanel({ title, menu, onClose, children }: { title: string; menu?: ReactNode; onClose: () => void; children: ReactNode }) {
   const t = useTranslations("appPurchases");
@@ -345,12 +346,13 @@ export function SidePanel({ title, menu, onClose, children }: { title: string; m
     <aside
       role="dialog"
       aria-label={title}
-      className="fixed bottom-0 right-0 top-14 z-[5000] flex w-full max-w-[460px] flex-col border-l border-app-border bg-app-bg shadow-2xl"
+      data-side-panel
+      className="panel-in fixed bottom-0 right-0 top-14 z-[5000] flex w-full max-w-[460px] flex-col border-l border-app-border bg-app-bg shadow-2xl"
     >
       <div className="flex h-[52px] shrink-0 items-center gap-2 border-b border-app-border px-5">
-        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-app-text">{title}</p>
+        <p className="min-w-0 flex-1 truncate text-[13px] font-black text-app-text">{title}</p>
         {menu}
-        <button type="button" aria-label={t("close")} onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:text-app-text">
+        <button type="button" aria-label={t("close")} onClick={onClose} className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-muted hover:bg-app-surface-muted/40">
           <X size={15} weight="bold" />
         </button>
       </div>

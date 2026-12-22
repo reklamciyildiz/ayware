@@ -96,7 +96,7 @@ function LicencePage() {
                   </span>
                 </span>
                 {admin && !l.revokedAt && (
-                  <button type="button" onClick={() => void revoke(l)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-red-500">
+                  <button type="button" onClick={() => void revoke(l)} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
                     {t("licence.revoke")}
                   </button>
                 )}
@@ -110,7 +110,7 @@ function LicencePage() {
           title={t("licence.school")}
           actions={
             admin && (
-              <button type="button" onClick={() => setModal("school")} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:text-app-text">
+              <button type="button" onClick={() => setModal("school")} className="cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
                 {t("edit")}
               </button>
             )
@@ -122,7 +122,7 @@ function LicencePage() {
             <Property label={t("licence.code")}>
               <span className="font-black tracking-[0.12em] tabular-nums">{d.school.code}</span>
               {admin && (
-                <button type="button" onClick={() => setModal("code")} className="ml-3 cursor-pointer text-xs font-bold text-app-muted hover:text-app-text">
+                <button type="button" onClick={() => setModal("code")} className="ml-1.5 cursor-pointer rounded-lg px-1.5 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
                   {t("licence.newCode")}
                 </button>
               )}
@@ -133,7 +133,7 @@ function LicencePage() {
             <Property label={t("licence.opened")}>{fmtDate(d.school.createdAt)}</Property>
           </dl>
           {admin && (
-            <button type="button" onClick={() => setModal("delete")} className="mt-6 cursor-pointer text-xs font-bold text-app-muted hover:text-red-500">
+            <button type="button" onClick={() => setModal("delete")} className="-ml-2 mt-6 cursor-pointer rounded-lg px-2 py-1 text-xs font-bold text-app-muted hover:bg-app-surface-muted/40">
               {t("licence.deleteSchool")}
             </button>
           )}
