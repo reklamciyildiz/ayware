@@ -15,6 +15,7 @@ import {
   GamepadIcon,
   MusicIcon,
   PersonIcon,
+  ShieldIcon,
   StarIcon,
   TimerIcon,
   VibrationIcon,
@@ -160,13 +161,23 @@ export default function ProfilePage() {
             />
           </div>
 
-          {/* Kotlin's "Uygulama Hakkında": the version and who made it. */}
+          {/* About: the app, its version (support asks for it, `landing/copy.ts`), who makes it, the privacy policy
+              (Play's Families policy wants it reachable in the app) and the update. */}
           <h2 className="mt-7 mb-2 text-lg font-black">{t("profile.about")}</h2>
-          <div className="rounded-2xl border border-line bg-card px-3.5 py-3">
-            <p className="font-extrabold">{t("profile.version", { v: process.env.NEXT_PUBLIC_APP_VERSION ?? "" })}</p>
-            <p className="text-sm text-ink-soft">{t("profile.developer")}</p>
-            <Link href="/privacy" className="mt-1 inline-block text-sm font-bold text-ink-soft underline underline-offset-2">
-              {t("privacy.link")}
+          <div className="overflow-hidden rounded-2xl border border-line bg-card">
+            <div className="px-3.5 py-3">
+              <p className="font-extrabold">{t("profile.appName")}</p>
+              <p className="text-sm text-ink-soft tabular-nums">
+                <VersionText />
+              </p>
+              <p className="text-sm text-ink-soft">{t("profile.developer")}</p>
+            </div>
+            <Link href="/privacy" className="press flex min-h-12 items-center gap-3 border-t border-line px-3.5 py-2.5">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-tone text-ink-soft">
+                <ShieldIcon size={20} />
+              </span>
+              <span className="flex-1 font-bold">{t("privacy.link")}</span>
+              <ChevronRightIcon size={20} className="text-ink-soft" />
             </Link>
             <UpdateRow />
           </div>
@@ -200,6 +211,17 @@ function AccountRow() {
 }
 
 /**
+ * "Sürüm 2.1.8 (45)", as phones write it: in the app the running bundle's (an update changes both), on the web the
+ * site's own version.
+ */
+function VersionText() {
+  const ota = useOtaStatus();
+  return ota.native
+    ? t("profile.versionBuild", { v: ota.version, build: ota.build })
+    : t("profile.version", { v: process.env.NEXT_PUBLIC_APP_VERSION ?? "" });
+}
+
+/**
  * The over-the-air update under the version (`components/OtaUpdater.tsx`), as Ajanda's Settings: what is going on, one
  * button (check, or put the downloaded one in now) and the log's page. Only in the phone app.
  */
@@ -219,10 +241,9 @@ function UpdateRow() {
             ? t("update.upToDate")
             : null;
   return (
-    <div className="mt-3 border-t border-line pt-3">
-      <p className="text-sm text-ink-soft tabular-nums">{t("update.build", { build: ota.build })}</p>
-      {said && <p className={`mt-0.5 text-sm font-bold ${ota.state === "failed" ? "text-[#fca5a5]" : ""}`}>{said}</p>}
-      <Button kind="quiet" size="md" className="mt-2.5 w-full" disabled={busy} onClick={() => void (ota.pendingBuild ? applyOtaNow() : checkOtaNow())}>
+    <div className="border-t border-line px-3.5 py-3">
+      {said && <p className={`text-sm font-bold ${ota.state === "failed" ? "text-[#fca5a5]" : ""}`}>{said}</p>}
+      <Button kind="quiet" size="md" className={`${said ? "mt-2.5 " : ""}w-full`} disabled={busy} onClick={() => void (ota.pendingBuild ? applyOtaNow() : checkOtaNow())}>
         {ota.pendingBuild ? t("update.applyNow") : t("update.check")}
       </Button>
     </div>

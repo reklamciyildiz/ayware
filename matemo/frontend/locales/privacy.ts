@@ -8,13 +8,13 @@
  */
 const privacy = {
   "privacy.title": "Gizlilik politikası",
-  "privacy.updated": "Son güncelleme: 7 Aralık 2026",
+  "privacy.updated": "Son güncelleme: 22 Aralık 2026",
   "privacy.intro":
     "Matematik Macerası, 1-8. sınıftaki çocuklar için matematik oyunları ve derslerinden oluşan bir uygulamadır. Bu metin, Android uygulamasının ve web sürümünün (matematik.speys.site) hangi bilgiyi nerede tuttuğunu anlatır.\n\nKısaca: hesap yok, reklam yok, izleme yok. Çocuğun ilerlemesi yalnızca kendi cihazında durur.",
   "privacy.link": "Gizlilik politikası",
 
   "privacy.1.title": "Veri sorumlusu",
-  "privacy.1.body": "Yiğit Tilaver, İstanbul, Türkiye\n\nE-posta: yigittilaver2000@gmail.com",
+  "privacy.1.body": "Ayware Technologies, İstanbul, Türkiye\n\nE-posta: aywaretechnologies@gmail.com",
 
   "privacy.2.title": "Cihazda tutulanlar",
   "privacy.2.body":
@@ -53,7 +53,7 @@ const privacy = {
     "İleride veriyi cihazdan çıkaran bir özellik gelirse (örneğin ilerlemeyi başka cihaza taşıyan bir hesap ya da öğretmen paneli), bu metin önce güncellenir. O özellik yalnızca büyüğün açık onayıyla çalışır, hesapsız oynamak her zaman açık kalır.",
 
   "privacy.11.title": "İletişim",
-  "privacy.11.body": "Sorularınız ve istekleriniz için: yigittilaver2000@gmail.com",
+  "privacy.11.body": "Sorularınız ve istekleriniz için: aywaretechnologies@gmail.com",
 } as const;
 
 export default privacy;
