@@ -3,8 +3,10 @@
 import { Capacitor } from "@capacitor/core";
 import type { Auth, User } from "firebase/auth";
 import { useSyncExternalStore } from "react";
-import { aywareFetch, type AywareMe } from "./ayware";
+import { AywareError, aywareFetch, type AywareMe } from "./ayware";
 import { firebaseConfig } from "./firebase-config";
+import { pupilSignInProblem, type PupilSignInProblem } from "./school";
+import { isPupilUid } from "./sync-aside";
 
 /**
  * The grown-up's account (optional; plan: `docs/selim/ayware-hesap-plani.md`). Sign-in is Firebase's, in Ayware's own
@@ -73,6 +75,8 @@ export interface AccountUser {
   uid: string;
   email: string | null;
   name: string | null;
+  /** A school pupil's account (the school opened it; `/auth/school`): one child, its own, and the school manages it. */
+  pupil: boolean;
 }
 
 export interface AccountState {
@@ -133,7 +137,7 @@ function rememberUser(user: AccountUser | null) {
 }
 
 function toUser(user: { uid: string; email?: string | null; displayName?: string | null }): AccountUser {
-  return { uid: user.uid, email: user.email ?? null, name: user.displayName ?? null };
+  return { uid: user.uid, email: user.email ?? null, name: user.displayName ?? null, pupil: isPupilUid(user.uid) };
 }
 
 // ---------- Firebase ----------
@@ -317,16 +321,48 @@ export async function finishSpeysSignIn(code: string | null, state: string | nul
       method: "POST",
       body: JSON.stringify({ client: SPEYS_CLIENT, code, verifier: pending.verifier, redirectUri: pending.redirectUri }),
     });
-    if (isIOS()) await (await nativeAuth()).signInWithCustomToken({ token: firebaseToken });
-    else {
-      const [auth, firebaseAuth] = await Promise.all([webAuth(), import("firebase/auth")]);
-      await firebaseAuth.signInWithCustomToken(auth, firebaseToken);
-    }
+    await signInWithToken(firebaseToken);
     return true;
   } catch (err) {
     console.error("[account] Speys sign-in failed", err);
     update({ failed: true });
     return false;
+  }
+}
+
+// ---------- a school pupil ----------
+
+/** Signs in with a Firebase custom token from Ayware (Speys' sign-in and the pupil's). */
+async function signInWithToken(firebaseToken: string): Promise<void> {
+  if (isIOS()) await (await nativeAuth()).signInWithCustomToken({ token: firebaseToken });
+  else {
+    const [auth, firebaseAuth] = await Promise.all([webAuth(), import("firebase/auth")]);
+    await firebaseAuth.signInWithCustomToken(auth, firebaseToken);
+  }
+}
+
+/**
+ * A pupil's sign-in with the card the school gave: the school's code, the username, the password. Ayware checks them
+ * (`POST /auth/school`) and answers a Firebase custom token, as for Speys. Null when signed in, else what went wrong.
+ */
+export async function signInPupil(code: string, username: string, password: string): Promise<PupilSignInProblem | null> {
+  startAccount();
+  let firebaseToken: string;
+  try {
+    ({ firebaseToken } = await aywareFetch<{ firebaseToken: string }>("/auth/school", null, {
+      method: "POST",
+      body: JSON.stringify({ code, username, password }),
+    }));
+  } catch (error) {
+    if (error instanceof AywareError) return pupilSignInProblem(error.status, error.code);
+    return "failed";
+  }
+  try {
+    await signInWithToken(firebaseToken);
+    return null;
+  } catch (error) {
+    console.error("[account] pupil sign-in failed", error);
+    return /network/i.test(String((error as { code?: unknown })?.code ?? "")) ? "unreachable" : "failed";
   }
 }
 

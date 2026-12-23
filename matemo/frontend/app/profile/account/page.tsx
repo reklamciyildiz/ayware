@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
+import { ChevronRightIcon, SchoolIcon } from "@/components/icons";
 import { SpeysSignInButton } from "@/components/SpeysSignInButton";
 import { TopBar } from "@/components/game/GameParts";
 import { Dialog } from "@/components/Sheet";
@@ -16,14 +18,15 @@ import {
   type Provider,
 } from "@/lib/account";
 import { accountOffered, type AywareMe } from "@/lib/ayware";
-import { chooseChild, forgetLink, useSync, type SyncView } from "@/lib/sync";
+import { chooseChild, forgetLink, saveBeforeSignOut, useSync, type SyncView } from "@/lib/sync";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useHydrated } from "@/lib/storage";
 
 /**
- * The grown-up's account (`lib/account.ts`), the plan in `docs/selim/ayware-hesap-plani.md`. No birth-year door in
+ * The account (`lib/account.ts`), the plan in `docs/selim/ayware-hesap-plani.md`. No birth-year door in
  * front of it (Selim, 9 December 2026: "şunu kaldır"); Premium keeps its own. Optional: playing without an account goes
- * on as before.
+ * on as before. Two ways in: "Veliyim" (the grown-up's sign-in below, unchanged) and "Öğrenciyim", a card to the
+ * pupil's own page (`/profile/account/school`: the school's code, username and password from its card).
  *
  * Signed out: "Speys ile giriş" on top (`SpeysSignInButton`, 10 December 2026: Speys vouches for who it is, the account is
  * Ayware's), then Google and Apple (no Apple on Android: there is no native Apple sign-in there). Signed in: who it is, sign out; deleting it is the small grey
@@ -80,9 +83,11 @@ export default function AccountPage() {
         {!offered && <p className="text-center font-bold text-ink-soft">{t("account.unavailable")}</p>}
 
         {offered && account.ready && !account.user && (
-          <section>
-            <p className="font-bold text-ink-soft">{t("account.lead")}</p>
-            <div className="mt-5 flex flex-col gap-2.5">
+          <section className="flex flex-col gap-3">
+            <div className="rounded-[20px] border border-line bg-card p-4">
+              <h2 className="text-lg font-black">{t("account.parent")}</h2>
+              <p className="mt-1 text-sm font-bold text-ink-soft">{t("account.lead")}</p>
+              <div className="mt-4 flex flex-col gap-2.5">
               <SpeysSignInButton label={t("account.speys")} disabled={busy !== null} onClick={() => void start("speys")} />
               <Button kind="quiet" disabled={busy !== null} onClick={() => void start("google")} className="gap-3">
                 <GoogleMark />
@@ -94,13 +99,32 @@ export default function AccountPage() {
                   {t("account.apple")}
                 </Button>
               )}
+              </div>
+              {shownNote && <p className={`mt-3 text-sm font-bold ${shownNote === "account.failed" ? "text-[#fca5a5]" : "text-ink-soft"}`}>{t(shownNote)}</p>}
             </div>
-            {shownNote && <p className={`mt-3 text-sm font-bold ${shownNote === "account.failed" ? "text-[#fca5a5]" : "text-ink-soft"}`}>{t(shownNote)}</p>}
-            <p className="mt-6 text-sm text-ink-soft">{t("account.withoutIt")}</p>
+
+            <Link
+              href="/profile/account/school"
+              className="press flex items-center gap-3 rounded-[20px] border border-line bg-card p-2 pr-3.5"
+            >
+              <span className="flex h-24 w-24 shrink-0 items-end justify-center overflow-hidden rounded-2xl bg-[#0b3a6b]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/home/explorer-classic.webp" alt="" className="h-22 w-auto" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-lg font-black">{t("account.pupil")}</span>
+                <span className="block text-sm font-bold text-ink-soft">{t("account.pupilHint")}</span>
+              </span>
+              <ChevronRightIcon size={22} className="shrink-0 text-ink-soft" />
+            </Link>
+
+            <p className="mt-3 text-sm text-ink-soft">{t("account.withoutIt")}</p>
           </section>
         )}
 
-        {offered && account.user && (
+        {offered && account.user?.pupil && <PupilPart sync={sync} name={me?.displayName ?? null} />}
+
+        {offered && account.user && !account.user.pupil && (
           <section>
             <div className="rounded-2xl border border-line bg-card px-3.5 py-3">
               <p className="truncate font-extrabold">{account.user.name || me?.displayName || t("account.signedIn")}</p>
@@ -127,6 +151,69 @@ export default function AccountPage() {
 
       {deleting && <DeleteDialog onClose={() => setDeleting(false)} />}
     </main>
+  );
+}
+
+/**
+ * A school pupil: its name and signing out. No deleting (the school opened the account and manages it) and no question
+ * about whose progress this is (it has one child, its own; lib/sync.ts). Signing out clears its records from the
+ * device, so what was written here goes to the account first; without a connection it asks before going on.
+ */
+function PupilPart({ sync, name }: { sync: SyncView; name: string | null }) {
+  const [busy, setBusy] = useState(false);
+  const [unsaved, setUnsaved] = useState(false);
+
+  const leave = async () => {
+    setBusy(true);
+    const saved = await saveBeforeSignOut();
+    if (saved) await signOutAccount().catch(() => {});
+    else setUnsaved(true);
+    setBusy(false);
+  };
+
+  const line = sync.phase === "synced" ? t("sync.pupilSynced") : sync.phase === "offline" ? t("sync.offline") : sync.phase === "working" ? t("sync.working") : null;
+
+  return (
+    <section>
+      <div className="flex items-center gap-3 rounded-2xl border border-line bg-card px-3.5 py-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-tone text-[#7dd3fc]">
+          <SchoolIcon size={22} />
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate font-extrabold">{name || sync.childName || t("account.pupilName")}</span>
+          <span className="block truncate text-sm text-ink-soft">{t("account.pupilName")}</span>
+        </span>
+      </div>
+      {line && <p className="mt-3 text-sm font-bold text-ink-soft">{line}</p>}
+      <Button kind="quiet" className="mt-4 w-full" disabled={busy} onClick={() => void leave()}>
+        {t("account.signOut")}
+      </Button>
+      <p className="mt-6 text-center text-sm text-ink-soft">{t("account.pupilManaged")}</p>
+
+      {unsaved && (
+        <Dialog
+          open
+          onClose={() => setUnsaved(false)}
+          title={t("account.pupilLeaveTitle")}
+          actions={
+            <>
+              <Button onClick={() => setUnsaved(false)}>{t("account.pupilLeaveWait")}</Button>
+              <Button
+                kind="quiet"
+                onClick={() => {
+                  setUnsaved(false);
+                  void signOutAccount().catch(() => {});
+                }}
+              >
+                {t("account.pupilLeaveAnyway")}
+              </Button>
+            </>
+          }
+        >
+          <p>{t("account.pupilLeaveBody")}</p>
+        </Dialog>
+      )}
+    </section>
   );
 }
 

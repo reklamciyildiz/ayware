@@ -2,10 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 import { accountToken, currentAccount, onAccountChange } from "./account";
+import { clearAssignments } from "./assignments-store";
 import { AywareError, aywareFetch, type AywareChild, type AywareChildState } from "./ayware";
 import { t } from "./i18n";
+import { arrive, depart, notThePupils, type Stored } from "./sync-aside";
 import { isSynced, mergeDocs, toDoc, type SyncDoc } from "./sync-merge";
-import { watchWrites, writeSynced } from "./storage";
+import { readStored, watchWrites, writeStored, writeSynced } from "./storage";
 
 /**
  * The child's progress in the grown-up's account (Selim, 9 December 2026: "bu cihazdaki ilerlemeyi başka cihazda da
@@ -19,34 +21,43 @@ import { watchWrites, writeSynced } from "./storage";
  * written meanwhile goes up the next time.
  *
  * Kept in `mm.sync` (stays on the device): when each record was last written here, and the tie to the child.
+ *
+ * A school pupil (an account the school opened, `school:` uid) has exactly one child, its own: it is tied to it
+ * without a question and can't add one. The device's progress from before goes aside while the pupil holds the device
+ * and comes back when it signs out (lib/sync-aside.ts): never joined into the school's account.
  */
 
 const KEY = "mm.sync";
 const AFTER_WRITE_MS = 4000;
 const WHILE_OPEN_MS = 2 * 60 * 1000;
 
-interface Link {
-  uid: string;
-  childId: string;
-  childName: string;
-  childGrade: number | null;
-  version: number;
-  syncedAt?: number;
-}
-
-interface Stored {
-  times: Record<string, number>;
-  link?: Link;
-}
-
 function readStoredSync(): Stored {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Stored> | null;
-    return { times: value?.times ?? {}, ...(value?.link ? { link: value.link } : {}) };
+    return {
+      times: value?.times ?? {},
+      ...(value?.link ? { link: value.link } : {}),
+      ...(value?.pupil ? { pupil: value.pupil } : {}),
+      ...(value?.aside ? { aside: value.aside } : {}),
+    };
   } catch {
     return { times: {} };
   }
 }
+
+/** Every localStorage entry, for setting aside and clearing. */
+function allLocal(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    const value = key ? localStorage.getItem(key) : null;
+    if (key && value !== null) out[key] = value;
+  }
+  return out;
+}
+
+/** A school pupil holds this device (`AccountHost` starts the account for it even without the account's trace). */
+export const pupilOnDevice = () => typeof window !== "undefined" && !!readStoredSync().pupil;
 
 function saveStoredSync(value: Stored) {
   try {
@@ -154,6 +165,7 @@ export async function syncNow(): Promise<void> {
       if (!token) return;
       const remote = await aywareFetch<AywareChildState>(`${childPath(link.childId)}/state`, token);
       const before = readStoredSync();
+      for (const key of notThePupils(allLocal(), before)) writeSynced(key, null);
       const local = readLocal(before.times);
       const merged = mergeDocs(local, toDoc(remote.state));
 
@@ -176,7 +188,8 @@ export async function syncNow(): Promise<void> {
 
       const next = { ...link, version, syncedAt: Date.now() };
       const profile = localChild();
-      if (profile.name !== link.childName || profile.grade !== link.childGrade) {
+      // A pupil's name is the school's; only a parent renames a child (the backend refuses the rest).
+      if (!before.pupil && (profile.name !== link.childName || profile.grade !== link.childGrade)) {
         await aywareFetch(childPath(link.childId), token, { method: "PATCH", body: JSON.stringify(profile) }).catch(() => {});
         next.childName = profile.name;
         next.childGrade = profile.grade;
@@ -189,7 +202,9 @@ export async function syncNow(): Promise<void> {
   } catch (error) {
     if (error instanceof AywareError && error.status === 404) {
       // The child was removed from the account on another device: this one asks again.
-      saveStoredSync({ times: readStoredSync().times });
+      const rest = readStoredSync();
+      delete rest.link;
+      saveStoredSync(rest);
       void beginLink();
       return;
     }
@@ -217,7 +232,13 @@ async function beginLink(): Promise<void> {
     const token = await accountToken();
     if (!token) return;
     const { children } = await aywareFetch<{ children: AywareChild[] }>("/matemo/children", token);
-    if (children.length) show({ phase: "choose", children });
+    if (user.pupil) {
+      // The school's account is the pupil's one child: no question, no new child.
+      if (!children[0]) throw new Error("no child for the pupil");
+      await linkTo(children[0], user.uid);
+      // A pupil starting afresh on this device is called as the school knows it.
+      if (!readStored<string>("mm.name", "").trim()) writeStored("mm.name", children[0].name.trim().slice(0, 24));
+    } else if (children.length) show({ phase: "choose", children });
     else await linkTo(await createChild(token), user.uid);
   } catch (error) {
     console.warn("[sync] link failed", error);
@@ -247,7 +268,7 @@ async function linkTo(child: AywareChild, uid: string): Promise<void> {
  */
 export async function chooseChild(choice: AywareChild | "new"): Promise<void> {
   const user = currentAccount().user;
-  if (!user) return;
+  if (!user || user.pupil) return;
   show({ phase: "working", children: [] });
   try {
     if (choice !== "new") return await linkTo(choice, user.uid);
@@ -264,6 +285,40 @@ export async function chooseChild(choice: AywareChild | "new"): Promise<void> {
 export function forgetLink() {
   saveStoredSync({ times: readStoredSync().times });
   show(OFF);
+}
+
+// ---------- a school pupil ----------
+
+/** A pupil signed in: the device's progress goes aside, the pupil plays on its own (lib/sync-aside.ts). */
+function pupilArrives(uid: string) {
+  const { stored, clear } = arrive(allLocal(), readStoredSync(), uid);
+  saveStoredSync(stored);
+  for (const key of clear) writeSynced(key, null);
+}
+
+/** The pupil signed out: its records leave the device, the progress from before comes back. */
+function pupilLeaves() {
+  const stored = readStoredSync();
+  const { stored: next, clear, restore } = depart(allLocal(), stored);
+  for (const key of clear) writeSynced(key, null);
+  for (const [key, value] of Object.entries(restore)) writeSynced(key, value);
+  saveStoredSync(next);
+  clearAssignments();
+  show(OFF);
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Before a pupil signs out: everything written here goes to the account first, since signing out clears it from the
+ * device. False when that didn't happen (no connection): the account page asks before going on.
+ */
+export async function saveBeforeSignOut(): Promise<boolean> {
+  clearTimeout(timer);
+  for (let i = 0; running && i < 50; i++) await sleep(200);
+  await syncNow();
+  const user = currentAccount().user;
+  return !pending && view.phase === "synced" && !!user && readStoredSync().link?.uid === user.uid;
 }
 
 // ---------- following the app ----------
@@ -286,7 +341,8 @@ export function startSync(): void {
   watchWrites((key) => {
     if (!isSynced(key)) return;
     const stored = readStoredSync();
-    if (!stored.link) return;
+    // A pupil's writes count before its tie is made too: they are its own (lib/sync-aside.ts `notThePupils`).
+    if (!stored.link && !stored.pupil) return;
     stored.times[key] = Date.now();
     saveStoredSync(stored);
     pending = true;
@@ -296,7 +352,13 @@ export function startSync(): void {
   let uid: string | null = null;
   const follow = () => {
     const { ready, user } = currentAccount();
-    if (!ready || (user?.uid ?? null) === uid) return;
+    if (!ready) return;
+    // Whoever holds the device now, a pupil who isn't them has left: before anything else (the tie, a new pupil).
+    const holder = readStoredSync().pupil;
+    if (holder && holder !== user?.uid) pupilLeaves();
+    if (!user?.pupil) clearAssignments();
+    if (user?.pupil && readStoredSync().pupil !== user.uid) pupilArrives(user.uid);
+    if ((user?.uid ?? null) === uid) return;
     uid = user?.uid ?? null;
     if (!user) return show(OFF);
     const link = readStoredSync().link;

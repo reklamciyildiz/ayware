@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { hasAccountTrace, listenForBrowserReturn, startAccount } from "@/lib/account";
 import { accountOffered } from "@/lib/ayware";
-import { startSync } from "@/lib/sync";
+import { pupilOnDevice, startSync } from "@/lib/sync";
 
 /**
  * The account's part of opening the app (`lib/account.ts`): Firebase starts only if someone signed in on this device,
@@ -14,7 +14,8 @@ export function AccountHost() {
   useEffect(() => {
     if (!accountOffered()) return;
     startSync();
-    if (hasAccountTrace()) startAccount();
+    // A pupil's records are on the device only while it is signed in: Firebase is asked even if its trace is gone.
+    if (hasAccountTrace() || pupilOnDevice()) startAccount();
     return listenForBrowserReturn();
   }, []);
   return null;

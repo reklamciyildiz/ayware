@@ -35,6 +35,8 @@ const DEVICE_ONLY = new Set([
   "mm.premiumCode",
   "mm.purchases",
   "mm.legacy",
+  // A pupil's assignments as last read (lib/assignments-store.ts): the school's, not the child's progress.
+  "mm.assignments",
 ]);
 
 /** Whether a record travels with the account. A round in progress (`.run`) and its result page (`.last`) don't. */

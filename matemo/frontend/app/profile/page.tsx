@@ -191,8 +191,8 @@ export default function ProfilePage() {
 }
 
 /**
- * The grown-up's account (`/profile/account`, behind the grown-up's door there). Shown only where an account can be
- * opened (`lib/ayware.ts`); the e-mail once someone is signed in on this device.
+ * The account (`/profile/account`: a grown-up's, or a school pupil's from its card). Shown only where an account can be
+ * opened (`lib/ayware.ts`); the e-mail once a grown-up is signed in on this device, "Okul hesabı" for a pupil.
  */
 function AccountRow() {
   const { user } = useAccount();
@@ -203,7 +203,9 @@ function AccountRow() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-extrabold">{t("account.row")}</span>
-        <span className="block truncate text-sm text-ink-soft">{user?.email ?? t("account.rowHint")}</span>
+        <span className="block truncate text-sm text-ink-soft">
+          {user?.pupil ? t("account.pupilRow") : (user?.email ?? t("account.rowHint"))}
+        </span>
       </span>
       <ChevronRightIcon size={20} className="text-ink-soft" />
     </Link>

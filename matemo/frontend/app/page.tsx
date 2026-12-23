@@ -16,6 +16,7 @@ import { quickOrder } from "@/lib/quick";
 import { useHydrated } from "@/lib/storage";
 import { DailyCard } from "@/components/daily/DailyPath";
 import { NextLessonCard } from "@/components/learn/NextLessonCard";
+import { AssignmentsCard } from "@/components/learn/Assignments";
 import { useDailyPath } from "@/lib/daily";
 
 /**
@@ -54,6 +55,7 @@ export default function HomePage() {
           {hydrated && (
             <section className="flex flex-col gap-3 px-4 pt-3">
               <DailyCard path={daily} />
+              <AssignmentsCard />
               {grade !== null && <NextLessonCard grade={grade} />}
             </section>
           )}
