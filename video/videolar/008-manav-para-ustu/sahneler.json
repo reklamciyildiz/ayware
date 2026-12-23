@@ -1,0 +1,14 @@
+{
+  "baslik": "Güneşli Manav: 100 TL ile manava",
+  "giris": "Veliye reklam (22 Aralık 2026). Pazar Simülatörü, Güneşli Manav, 2. sınıf, Orta; tohum 1 elle seçildi: 1 kg patates (11 TL), 1 kg limon (20 TL), 2 kg portakal (14 TL/kg), 100 TL. Bir alışverişin üç kararı: sepet, toplam (önce 45: portakalın 2 kilosu unutuldu), para üstü. Oyun doğrudan sonra hemen sıradaki karara geçtiği için hesap kancanın altında yazılır. Zemin şeftali. 16,4 saniye, 1080×1920, oyunun kendi sesleri (para sesi dahil), müzik yok.",
+  "sahneler": [
+    [0.05, "0,0 sn", "İlk kare kanca: <em>100 TL ile manava</em> 🛒 Alışveriş listesi: 1 kg patates, 1 kg limon, 2 kg portakal."],
+    [2.4, "0,4–3,0 sn", "Parmak tezgâhtan ekler: portakal iki kez, limon; listede tikler belirir."],
+    [3.5, "3,0–4,6 sn", "Sayfayı yukarı iter, patates, <em>Kasaya git</em>."],
+    [6.3, "4,8–7,0 sn", "<em>Toplam kaç TL?</em> 🤔 Parmak 57'de duraksar, 45'e basar."],
+    [7.4, "7,1 sn", "Yanlış: telefon sarsılır, <em>Portakal 2 kiloydu</em> 😬; oyunun uyarısı: miktarları da hesaba kat."],
+    [9.6, "8,6–11,1 sn", "59 doğru; özet: 11 + 20 + 2 × 14 = 59 TL. <em>Para üstü kaç?</em> 💰 Kasiyere 100 TL; parmak 42'de duraksar, 41'e basar, para sesi."],
+    [12.6, "11,1–13,0 sn", "<em>Bunu 2. sınıf yapıyor</em> 😎 Özet: 100 − 59 = 41 TL."],
+    [15.5, "13,0–16,4 sn", "Kapanış: telefon küçülüp iner, yanlarda uygulamanın 2. sınıf ekranları; <em>Hesap kitap, oyun gibi.</em>, Google Play."]
+  ]
+}

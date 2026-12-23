@@ -3,9 +3,9 @@ import { begin, choose, next, question } from "./engine";
 import { worked } from "./worked";
 
 /**
- * The ad `video/videolar/balon-dort-islem` was recorded with these four questions, their balloons in this order, and
+ * The ad `video/videolar/002-balon-dort-islem` was recorded with these four questions, their balloons in this order, and
  * these worked answers on screen. A change to the game that alters them silently breaks the ad (the finger follows
- * other balloons): re-record it (video/README.md) and update this list with it.
+ * other balloons): re-record it (ayware/video/README.md) and update this list with it.
  */
 const KAYIT = [
   { a: 651, b: 80, islem: "add", cevap: 731, balonlar: [741, 631, 731, 721], cozum: "Önce 701 sayısına tamamla: 651 + 80 = 651 + 50 + 30 = 701 + 30 = 731." },
@@ -16,7 +16,7 @@ const KAYIT = [
 
 describe("Balon Patlatma reklamı", () => {
   test("the recorded questions and balloons still come from the scenario's seed", async () => {
-    const yol = "../../../video/videolar/balon-dort-islem/senaryo.mjs";
+    const yol = "../../../../video/videolar/002-balon-dort-islem/senaryo.mjs";
     const { sorular, duraklar } = await import(yol);
     expect(sorular).toEqual(KAYIT.map(({ cozum: _, ...q }) => q));
     duraklar.forEach((d: number[], i: number) => {

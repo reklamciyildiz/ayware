@@ -1,0 +1,14 @@
+{
+  "baslik": "Örüntü Ormanı: sen kaçta takıldın?",
+  "giris": "Veliye reklam (22 Aralık 2026). Örüntü Ormanı, Hareketli Totemler, 3. sınıf, Orta; tohum 1 elle seçildi. Oklar her adımda döner, boyutları sırayla değişir: yetişkini de bir an düşündürür. Beş görev art arda, beşi beş ayrı iş (tamamla, boşluğu doldur, sırala, kuralı seç, bozan taşı bul); hızlı, süre çubuğu beş parça. Zemin orman yeşili. Parmak kayıttaki dokunuşlarla; görevler arası telefonun kenarında bekler. 23,4 saniye, 1080×1920, oyunun kendi sesleri, müzik yok.",
+  "sahneler": [
+    [0.05, "0,0 sn", "İlk kare kanca: <em>Sıradaki hangisi?</em> 🧩 Oklar: sol, aşağı, sağ, yukarı; büyük, küçük."],
+    [0.8, "0,1–1,9 sn", "Parmak önce Küçük sağ'a uzanır (boyut tuzağı), Büyük sağ'ı seçer, Kontrol et: doğru."],
+    [4.6, "3,5–5,1 sn", "<em>Boşluğa ne gelir?</em> Küçük aşağı, hemen."],
+    [8.4, "6,8–9,0 sn", "<em>Üçünü sırala</em> ⚡ Tık tık tık, Kontrol et."],
+    [11.8, "10,7–12,8 sn", "<em>Kural ne?</em> Parmak C'de (\"sağa döner\") duraksar, A'yı seçer."],
+    [16.2, "14,5–16,7 sn", "<em>Kuralı bozan hangisi?</em> 🔍 İkisi de yukarı bakan iki taştan önce yanlışına: telefon sarsılır, <em>O değil!</em> 😅"],
+    [18.5, "17,0–20,0 sn", "Doğrusu: <em>Sen kaçta takıldın?</em> 👇"],
+    [22.0, "20,0–23,4 sn", "Kapanış: telefon küçülüp iner, yanlarda uygulamanın 3. sınıf ekranları; <em>Örüntüler, oyun gibi.</em>, Google Play."]
+  ]
+}

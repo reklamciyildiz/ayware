@@ -1,0 +1,15 @@
+{
+  "baslik": "Zaman Kulesi: okul kaçta biter?",
+  "giris": "Veliye reklam (22 Aralık 2026). Saat Atölyesi, 4. sınıf, Orta; tohum 1 elle seçildi: ilk görev okul günü (12:30'da başlayan 45 dk ders, 20 dk teneffüs, 40 dk ders). Tek soru, yanılıp düzelterek; süre çubuğu yok. Yelkovan gerçekten sürüklenir (saatin kendi pointer olaylarıyla), parmak kayıttaki olayları izler. Zemin krem; sorunun sayıları kancanın altında özet satırında. 19,1 saniye, 1080×1920, oyunun kendi sesleri ve ibre tıkları, müzik yok.",
+  "sahneler": [
+    [0.05, "0,0 sn", "İlk kare kanca: <em>Okul kaçta biter?</em> 🏫 Altında özet: 12:30 · 45 dk ders · 20 dk teneffüs · 40 dk ders."],
+    [1.6, "0,2–2,3 sn", "Parmak başlangıç saatinin altında düşünür; izleyen hesaplar."],
+    [4.0, "2,9–4,9 sn", "Yelkovanı tutup çevirir: 13:05'ten 13:55'e, her 5 dakikada bir tık."],
+    [5.6, "5,1–5,8 sn", "Sayfayı yukarı iter, <em>Kontrol et</em>."],
+    [6.6, "6,2 sn", "Yanlış: telefon sarsılır, <em>Teneffüs unutuldu</em> 😬, özette 20 dk teneffüs büyür; oyunun uyarısı ekranda."],
+    [8.4, "7,6–8,7 sn", "Yelkovan 20 dakika daha; 12'yi geçerken akrep 2'ye kayar: 14:15."],
+    [10.0, "9,3–10,9 sn", "Doğru: <em>Zil 14:15'te çalar</em> 🔔 Oyunun açıklaması: 45 + 20 + 40 = 105 dakika."],
+    [13.0, "11,0–15,7 sn", "İkinci görev: 14:40 · 35 dk ders · 10 dk teneffüs · 30 dk ders. <em>Bu sefer sen söyle</em> 👇 Kare izleyene bırakılır."],
+    [18.0, "15,7–19,1 sn", "Kapanış: telefon küçülüp iner, yanlarda uygulamanın ekranları; <em>Saat okumak, oyun gibi.</em>, Google Play."]
+  ]
+}

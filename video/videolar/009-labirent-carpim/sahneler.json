@@ -1,0 +1,14 @@
+{
+  "baslik": "Matematik Labirenti: 4 kapı, 4 çarpım",
+  "giris": "Veliye reklam (22 Aralık 2026). Matematik Labirenti, Köprüler Vadisi, 3. sınıf; tohum 25 elle seçildi: 31 adımlık yol, dört kilitli kapı: 3 × 4, 6 × 5, 9 × 5, 8 × 7. Bir yolculuk: parmak okları bir insan gibi basar, her kapıda şıkların altında düşünür (soru açık kalır); son kapıda önce 63 der (9 × 7), sonra 56, çıkışa koşar. Zemin gece moru. 21,7 saniye, 1080×1920, oyunun kendi sesleri, müzik yok.",
+  "sahneler": [
+    [0.3, "0,0–2,6 sn", "İlk kare kanca: <em>4 kapı, 4 çarpım</em> 🗝️ Parmak sağdan girer, oklarla yürür; dört parçalı çubuk, her parça bir kapı."],
+    [3.2, "2,6–3,8 sn", "İlk kapı: <em>3 × 4 = ?</em> Parmak şıkların altında bekler, 12'ye basar, kapı yeşile döner."],
+    [6.2, "3,8–10,0 sn", "Yol devam eder; 6 × 5 = 30, 9 × 5 = 45: kapılar birer birer açılır."],
+    [12.4, "10,0–12,6 sn", "Son kapı: <em>8 × 7… emin misin?</em> 😏"],
+    [13.7, "13,5 sn", "63'e basar: telefon sarsılır, <em>63 değil!</em> 😬 oyunun uyarısı: Olmadı, bir daha dene."],
+    [14.7, "14,6 sn", "56: dördüncü kapı açılır, <em>Çıkışa koş!</em> 🏃"],
+    [17.0, "15,5–18,3 sn", "Son adımlar, <em>Çıktı!</em> 🏁 Hazineyi buldun; parmak ekrandan çekilir."],
+    [20.0, "18,3–21,7 sn", "Kapanış: telefon küçülüp iner, yanlarda uygulamanın 3. sınıf ekranları; <em>Çarpım tablosu, oyun gibi.</em>, Google Play."]
+  ]
+}

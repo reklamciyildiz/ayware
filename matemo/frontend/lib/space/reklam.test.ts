@@ -3,9 +3,9 @@ import { begin, currentTask, isValid } from "./engine";
 import { advance, emptyFrame, fire, targets } from "./physics";
 
 /**
- * The ad `video/videolar/uzay-tahmin` was recorded with these four questions (the screen's own, from the run the
+ * The ad `video/videolar/004-uzay-tahmin` was recorded with these four questions (the screen's own, from the run the
  * scenario stores) and its edit (`kurgu.mjs`) finds each explosion with this physics. A change to the game that alters
- * them silently breaks the ad: re-record it (video/README.md) and update this list with it.
+ * them silently breaks the ad: re-record it (ayware/video/README.md) and update this list with it.
  */
 const KAYIT = [
   { ask: "Yaklaşık sonucu vur", show: "88 × 98 ≈ ?", options: ["90.000", "9000", "10.800"], right: 1 },
@@ -13,7 +13,7 @@ const KAYIT = [
   { ask: "Yaklaşık sonucu vur", show: "68 × 72 ≈ ?", options: ["49.000", "4900", "3500"], right: 1 },
   { ask: "Yaklaşık sonucu vur", show: "78 × 82 ≈ ?", options: ["8000", "64.000", "6400"], right: 2 },
 ];
-const yol = "../../../video/videolar/uzay-tahmin/senaryo.mjs";
+const yol = "../../../../video/videolar/004-uzay-tahmin/senaryo.mjs";
 
 describe("Uzay Macerası reklamı", () => {
   test("the recorded questions still come from the scenario's run, as the screen shows them", async () => {
