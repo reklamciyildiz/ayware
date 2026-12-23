@@ -1,6 +1,6 @@
 import { api, APIError } from "encore.dev/api";
 import { requireCaller } from "../lib/auth";
-import { summarize } from "../lib/progress-summary";
+import { type ProgressSummary, savedProgress, summarize } from "../lib/progress-summary";
 import { matemoDb, usersTable } from "./db";
 
 /** A child's state is the app's local records; this is far above what the app keeps today. */
@@ -177,6 +177,30 @@ export const getChildState = api(
     return stored
       ? { state: stored.state, version: stored.version, updatedAt: stored.updated_at }
       : { state: {}, version: 0, updatedAt: null };
+  },
+);
+
+export interface ChildProgress {
+  /** What the app's last save says of the child (stars, lessons, games, app time); null before the first save. */
+  summary: ProgressSummary | null;
+  /** When that save was (ISO time); null before the first save. */
+  updatedAt: string | null;
+}
+
+/** The child's progress for whoever holds the child (the parent, or the pupil itself); another's child is not found. */
+export const getChildProgress = api(
+  { expose: true, auth: true, method: "GET", path: "/matemo/children/:id/progress" },
+  async ({ id }: ChildIdParams): Promise<ChildProgress> => {
+    const { userID } = holder();
+    const { data, error } = await matemoDb()
+      .from("children")
+      .select("id, child_states(summary, updated_at)")
+      .eq("id", id)
+      .eq("user_id", userID)
+      .maybeSingle();
+    if (error) failed("get_progress", error);
+    if (!data) throw APIError.notFound("child_not_found");
+    return savedProgress(data.child_states);
   },
 );
 

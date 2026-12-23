@@ -1,11 +1,13 @@
 import { api, APIError } from "encore.dev/api";
+import { AssignmentInputError, checkDueOn, checkLessons, checkNote } from "../lib/assignments";
 import { failed, schoolsDb } from "./db";
 import { access, isUuid } from "./model";
 
 /**
  * Assignments: lessons a teacher gives a class (or the whole school) to finish, by a day. The team writes them here; a
  * pupil's app reads its own in the `matemo` service (`matemo/assignments.ts`). Who has finished is not kept: the panel
- * reads it from the pupils' progress (`progress.ts`).
+ * reads it from the pupils' progress (`progress.ts`). The same table holds a parent's assignments for a child
+ * (`child_id`, no `school_id`); every query here is held to `school_id`, so a school never sees those.
  */
 
 export interface Assignment {
@@ -41,9 +43,15 @@ const toAssignment = (r: AssignmentRow): Assignment => ({
   createdAt: r.created_at,
 });
 
-/** Lesson ids are the app's (`g3_story_two_step`, `count_2`). Whether one exists is the app's to know. */
-const LESSON_ID = /^[a-z0-9_]{1,60}$/;
-const MAX_LESSONS = 12;
+/** The shared checks (`lib/assignments.ts`, the same for a parent's), refused as `invalid_argument`. */
+function checked<T>(check: () => T): T {
+  try {
+    return check();
+  } catch (e) {
+    if (e instanceof AssignmentInputError) throw APIError.invalidArgument(e.code);
+    throw e;
+  }
+}
 
 interface AssignmentList {
   assignments: Assignment[];
@@ -74,11 +82,7 @@ export const createAssignment = api(
   async ({ id, classId, lessons, dueOn, note }: CreateParams): Promise<Assignment> => {
     const caller = await access(id);
 
-    if (!Array.isArray(lessons)) throw APIError.invalidArgument("invalid_lessons");
-    const picked = [...new Set(lessons)];
-    if (picked.length === 0 || picked.length > MAX_LESSONS || !picked.every((l) => typeof l === "string" && LESSON_ID.test(l))) {
-      throw APIError.invalidArgument("invalid_lessons");
-    }
+    const picked = checked(() => checkLessons(lessons));
 
     let theClass: string | null = null;
     if (classId) {
@@ -89,18 +93,12 @@ export const createAssignment = api(
       theClass = classId;
     }
 
-    let due: string | null = null;
-    if (dueOn) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn) || Number.isNaN(Date.parse(`${dueOn}T12:00:00Z`))) throw APIError.invalidArgument("invalid_due");
-      due = dueOn;
-    }
-
-    const text = typeof note === "string" ? note.trim() : "";
-    if (text.length > 200) throw APIError.invalidArgument("invalid_note");
+    const due = checked(() => checkDueOn(dueOn));
+    const text = checked(() => checkNote(note));
 
     const { data, error } = await schoolsDb()
       .from("assignments")
-      .insert({ school_id: id, class_id: theClass, lessons: picked, due_on: due, note: text || null, created_by: caller.userID })
+      .insert({ school_id: id, class_id: theClass, lessons: picked, due_on: due, note: text, created_by: caller.userID })
       .select(COLUMNS)
       .single();
     if (error) failed("create_assignment", error);
