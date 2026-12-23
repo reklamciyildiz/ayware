@@ -6,6 +6,11 @@ Ayware Technologies'in backend'i: bütün Ayware uygulamaları için tek hesap s
 
 Genel kurallar: arayüz https://rules.speys.site/ui.md, teknik https://rules.speys.site/system.md. İşten önce oku.
 
+## Speys monorepo'sunda (23 Aralık 2026)
+
+Klasör Speys'in monorepo'sunda kökte `ayware/`; `reklamciyildiz/ayware` iki yönlü ayna. Yiğit o depoda çalışır, Selim
+monorepo'da; `bun sync ayware` (monorepo kökünde) iki tarafı eşitler. Backend, veritabanı ve bağımlılıklar Speys'ten ayrı.
+
 ## Monorepo: Matemo `matemo/` altında (17 Aralık 2026)
 
 Ayware'in uygulamaları bu depoda yan yana: `backend/`, `frontend/` (panel), `matemo/` (Matematik Macerası: uygulama,
@@ -35,7 +40,7 @@ açılır, Speys yönetici olarak eklenir (plan: sonradan devretmek çok zor).
 ## Çalıştırma
 
 ```
-cd "/Users/umut/Projeler/Speys Ltd./apps/ayware"
+cd "/Users/umut/Projeler/Speys Ltd./speys/ayware"
 bun run dev admin    # backend (Supabase + Encore 8010) ve yönetim paneli (frontend/, 5250); adsız `bun run dev` da bu
 bun run dev matemo   # backend ve Matemo (matemo/frontend, 5150)
 bun run dev landing  # Matemo'nun tanıtım sayfası (matemo/landing, localhost:5150/matemo), backend'siz
