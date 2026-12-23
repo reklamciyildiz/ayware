@@ -42,7 +42,7 @@
     },
     "matemo": {
       "name": "@ayware/matemo",
-      "version": "2.1.5",
+      "version": "2.1.7",
       "dependencies": {
         "@capacitor-community/text-to-speech": "8.0.2",
         "@capacitor-firebase/authentication": "8.7.0",

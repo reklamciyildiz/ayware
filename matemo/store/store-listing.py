@@ -15,18 +15,18 @@ HERE = Path(__file__).parent
 
 NAME = "Matematik Macerası - Matemo"
 SUBTITLE = "1-8. sınıf matematik oyunları"
-PROMO = "Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren: 11 oyun, adım adım dersler ve her gün yeni bir patika."
+PROMO = "Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren: matematik oyunları, adım adım dersler ve her gün yeni bir patika."
 # Words of the name and subtitle are not repeated (Apple searches them already)
 KEYWORDS = "toplama,çıkarma,çarpım tablosu,bölme,kesir,geometri,saat,ilkokul,ortaokul,ödev,çocuk,eğitim"
-PLAY_SHORT = "Matematik artık bir macera! Oyna, keşfet ve sınıfına uygun görevlerle öğren."
+PLAY_SHORT = "1-8. sınıf için matematik oyunları ve adım adım dersler. Reklamsız."
 
 INTRO = (
-    "Matematik artık bir macera! Matematik Macerası'nda çocuklar oyun oynayarak, keşfederek ve sınıflarına uygun görevlerle matematik öğrenir. 1. sınıftan 8. sınıfa.\n\n"
+    "Matematik artık bir macera! Matematik Macerası'nda çocuklar oyun oynayarak, keşfederek ve sınıflarına uygun görevlerle matematik öğrenir. 1. sınıftan 8. sınıfa, yeni öğretim programına göre.\n\n"
     "Toplama ve çıkarmadan kesirlere, saatten geometriye ve problem çözmeye: her konu kendi oyununda. Oyunları bitir, yıldız topla, karakterini seç ve kendi macerana çık."
 )
 # (heading, text). App Store takes plain text; Play shows the headings bold.
 SECTIONS = [
-    ("11 MATEMATİK OYUNU",
+    ("MATEMATİK OYUNLARI",
      "Her oyun başka bir beceriyi çalıştırır:\n"
      "• Dört İşlem: toplama, çıkarma, çarpma ve bölme\n"
      "• Balon Patlatma: doğru cevabın balonunu patlat\n"
@@ -40,7 +40,7 @@ SECTIONS = [
      "• Örüntü Ormanı: sayı ve şekil örüntülerinin kuralını bul\n"
      "• Pazar Simülatörü: alışveriş, para üstü ve günlük hayat problemleri"),
     ("SINIFINA UYGUN",
-     "Her çocuk aynı hızda öğrenmez. Sorular çocuğun sınıfına göre gelir, her oyunda Temel, Orta ve Zor seviyeler var. Seviyeleri bitiren sonsuz turda kendi rekorunu dener."),
+     "Her çocuk aynı hızda öğrenmez. Sorular çocuğun sınıfına ve okulda gördüğü konulara göre gelir; her oyunda Temel, Orta ve Zor seviyeler var. İpuçları ve çözümler takılan çocuğa yol gösterir. Seviyeleri bitiren sonsuz turda kendi rekorunu dener."),
     ("ADIM ADIM DERSLER",
      "Öğren bölümünde konular kısa derslerle anlatılır: çözümlü örnek, kavram sorusu ve alıştırma. İpucu ve sesli anlatım yardım eder. Yanlış cevaptan sonra benzer bir soruyla yeniden denenir, öğrenilen konu zamanı gelince tekrar edilir."),
     ("HER GÜN YENİ BİR PATİKA",

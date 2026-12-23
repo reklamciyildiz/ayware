@@ -302,5 +302,6 @@ Kotlin'in ayarlarından, Selim'in isteğiyle; profilde ses anahtarlarının alt�
   `activity-alias` (`.BrandIconActivity`, `.DefaultIconActivity`, `.RobotIconActivity`, `.SpaceIconActivity`): adlar
   değişmez, Kotlin'den güncelleyenin ana ekran kısayolu ve seçtiği ikon bu adlara bağlı. Önizlemeler
   `public/app-icons/` (Android çizimlerinden SVG).
-- **Uygulama hakkında**: sürüm (`package.json`, `next.config.ts` → `NEXT_PUBLIC_APP_VERSION`) ve "Geliştirici: YGT
-  Studio" (Kotlin'deki gibi). Kotlin'in "Bu sürümde neler yeni" penceresi alınmadı.
+- **Uygulama hakkında**: ad, "Sürüm 2.1.8 (45)" (telefonda çalışan paketin sürümü ve derlemesi, OTA ikisini de
+  değiştirir; webde `package.json` → `NEXT_PUBLIC_APP_VERSION`), "© 2026 Ayware Technologies" (Play'deki geliştirici),
+  gizlilik politikası satırı ve güncelleme. Gizlilik metninde iletişim aywaretechnologies@gmail.com. Kotlin'in "Bu sürümde neler yeni" penceresi alınmadı.
