@@ -75,4 +75,21 @@ describe("meeting", () => {
     expect(toLocal.sort()).toEqual(["mm.hunt.records", "mm.stars"]);
     expect(remoteChanged).toBe(true);
   });
+
+  test("the app's time keeps the larger of each day, not the later write and not the sum", () => {
+    const local = doc({ "mm.time": { "2026-12-22": 600, "2026-12-23": 120 } }, { "mm.time": 50 });
+    const remote = doc({ "mm.time": { "2026-12-23": 900, "2026-12-24": 60 } }, { "mm.time": 10 });
+    const { doc: merged, toLocal, remoteChanged } = mergeDocs(local, remote);
+    expect(JSON.parse(merged.values["mm.time"]!)).toEqual({ "2026-12-22": 600, "2026-12-23": 900, "2026-12-24": 60 });
+    expect(toLocal).toEqual(["mm.time"]);
+    expect(remoteChanged).toBe(true);
+    // The same day met again changes nothing.
+    const again = mergeDocs(doc({ "mm.time": { "2026-12-23": 900 } }, { "mm.time": 5 }), doc({ "mm.time": { "2026-12-23": 900 } }, { "mm.time": 5 }));
+    expect(again).toMatchObject({ toLocal: [], remoteChanged: false });
+  });
+
+  test("the time game's records are not the app's time", () => {
+    expect(isSynced("mm.time")).toBe(true);
+    expect(isSynced("mm.time.run")).toBe(false);
+  });
 });

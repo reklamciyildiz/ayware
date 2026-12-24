@@ -13,21 +13,22 @@ import { premiumPath } from "@/lib/premium";
 import { lessonTitle } from "./parts";
 
 /**
- * A school pupil's assignments (lib/assignments.ts): a short card on home and the list on `/learn/assignments`. Lessons
- * the app doesn't know are skipped; a finished lesson is ticked from the pupil's own progress (`mm.learn`). Nobody but
- * a signed-in pupil sees any of it.
+ * The assignments of whoever plays here (lib/assignments-store.ts): a school pupil's from its teacher, a child's on a
+ * parent's account from its parent (and its school's when linked). A short card on home and the one list on
+ * `/learn/assignments`. Lessons the app doesn't know are skipped; a finished lesson is ticked from the child's own
+ * progress (`mm.learn`). Playing without an account, none of it shows.
  */
 
-/** The pupil's assignments as rows; null for anyone who isn't a pupil. */
+/** The assignments as rows; null when there is no list here. */
 function useRows(): { rows: AssignmentRow[]; view: ReturnType<typeof useAssignments> } | null {
   const view = useAssignments();
   const learn = useLearn();
-  if (!view.pupil) return null;
+  if (!view.shown) return null;
   const rows = assignmentRows(view.assignments, (id) => id in LESSONS, (id) => !!learn.lessons[id]?.done);
   return { rows, view };
 }
 
-function dueText(dueOn: string | null, today: string): string {
+export function dueText(dueOn: string | null, today: string): string {
   if (!dueOn) return t("assignments.noDue");
   const days = daysUntil(dueOn, today);
   // The server leaves out past ones; a list kept from days ago (no connection since) can still hold one.
@@ -123,7 +124,7 @@ export function AssignmentList() {
 
             {row.note && (
               <div className="mt-2.5 rounded-2xl bg-tone px-3 py-2.5">
-                <p className="text-xs font-bold text-[#67e8f9]">{t("assignments.teacherNote")}</p>
+                <p className="text-xs font-bold text-[#67e8f9]">{t(row.from === "parent" ? "assignments.parentNote" : "assignments.teacherNote")}</p>
                 <p className="mt-0.5 leading-snug break-words whitespace-pre-line">{row.note}</p>
               </div>
             )}

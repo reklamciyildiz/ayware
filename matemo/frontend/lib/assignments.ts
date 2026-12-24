@@ -7,6 +7,8 @@
 
 export interface Assignment {
   id: string;
+  /** Who gave it: the parent (a child's list) or the school (a pupil's list, and a linked child's). */
+  from: "parent" | "school";
   lessons: string[];
   /** `YYYY-MM-DD`, the last day; null: no last day. */
   dueOn: string | null;
@@ -21,6 +23,7 @@ export interface AssignmentLesson {
 
 export interface AssignmentRow {
   id: string;
+  from: "parent" | "school";
   /** Only the lessons this app knows, in the teacher's order, each once. */
   lessons: AssignmentLesson[];
   dueOn: string | null;
@@ -38,10 +41,11 @@ export function parseAssignments(value: unknown): Assignment[] {
   const out: Assignment[] = [];
   for (const item of list) {
     if (!item || typeof item !== "object") continue;
-    const { id, lessons, dueOn, note, createdAt } = item as Record<string, unknown>;
+    const { id, from, lessons, dueOn, note, createdAt } = item as Record<string, unknown>;
     if (typeof id !== "string" || !Array.isArray(lessons)) continue;
     out.push({
       id,
+      from: from === "parent" ? "parent" : "school",
       lessons: lessons.filter((lesson): lesson is string => typeof lesson === "string"),
       dueOn: typeof dueOn === "string" && DAY_PATTERN.test(dueOn) ? dueOn : null,
       note: typeof note === "string" && note.trim() ? note.trim() : null,
@@ -70,6 +74,7 @@ export function assignmentRows(
       lessons,
       dueOn: assignment.dueOn,
       note: assignment.note,
+      from: assignment.from,
       done: lessons.every((lesson) => lesson.done),
       createdAt: assignment.createdAt,
     });

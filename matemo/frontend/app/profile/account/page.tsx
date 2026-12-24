@@ -6,6 +6,7 @@ import { Button } from "@/components/Button";
 import { ChevronRightIcon, SchoolIcon } from "@/components/icons";
 import { SpeysSignInButton } from "@/components/SpeysSignInButton";
 import { TopBar } from "@/components/game/GameParts";
+import { ChildrenList } from "@/components/parent/ParentParts";
 import { Dialog } from "@/components/Sheet";
 import {
   deleteAccount,
@@ -18,7 +19,8 @@ import {
   type Provider,
 } from "@/lib/account";
 import { accountOffered, type AywareMe } from "@/lib/ayware";
-import { chooseChild, forgetLink, saveBeforeSignOut, useSync, type SyncView } from "@/lib/sync";
+import { NAME_MAX } from "@/lib/profile";
+import { chooseChild, forgetLink, giveChildName, saveBeforeSignOut, useSync, type SyncView } from "@/lib/sync";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useHydrated } from "@/lib/storage";
 
@@ -29,7 +31,8 @@ import { useHydrated } from "@/lib/storage";
  * pupil's own page (`/profile/account/school`: the school's code, username and password from its card).
  *
  * Signed out: "Speys ile giriş" on top (`SpeysSignInButton`, 10 December 2026: Speys vouches for who it is, the account is
- * Ayware's), then Google and Apple (no Apple on Android: there is no native Apple sign-in there). Signed in: who it is, sign out; deleting it is the small grey
+ * Ayware's), then Google and Apple (no Apple on Android: there is no native Apple sign-in there). Signed in: who it is,
+ * the parent's children ("Çocuklarım", each opening its own page `/profile/account/child?id=`), sign out; deleting it is the small grey
  * line at the bottom, confirmed by typing a word (rules.speys.site/ui → Hesabı silmek göze batmaz).
  */
 export default function AccountPage() {
@@ -81,7 +84,6 @@ export default function AccountPage() {
         <TopBar title={t("account.title")} back="/profile" />
 
         {!offered && <p className="text-center font-bold text-ink-soft">{t("account.unavailable")}</p>}
-
         {offered && account.ready && !account.user && (
           <section className="flex flex-col gap-3">
             <div className="rounded-[20px] border border-line bg-card p-4">
@@ -135,7 +137,9 @@ export default function AccountPage() {
             </div>
             {meFailed && <p className="mt-2 text-sm font-bold text-ink-soft">{t("account.serverDown")}</p>}
             <SyncPart sync={sync} />
-            <Button kind="quiet" className="mt-4 w-full" onClick={() => void signOutAccount()}>
+            {/* While the device asks whose progress it holds (or the child's name), the children wait: one question at a time. */}
+            {sync.phase !== "choose" && sync.phase !== "name" &&<ChildrenList uid={account.user.uid} refreshKey={`${sync.phase}:${sync.childName ?? ""}`} />}
+            <Button kind="quiet" className="mt-6 w-full" onClick={() => void signOutAccount()}>
               {t("account.signOut")}
             </Button>
             <button
@@ -269,6 +273,7 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
 
 /** Where the progress stands, and the one question: whose progress this device holds (lib/sync.ts). */
 function SyncPart({ sync }: { sync: SyncView }) {
+  if (sync.phase === "name") return <NameAsk />;
   if (sync.phase === "choose") {
     return (
       <div className="mt-4 rounded-2xl border border-line bg-card px-3.5 py-3">
@@ -297,6 +302,45 @@ function SyncPart({ sync }: { sync: SyncView }) {
           ? t("sync.working")
           : null;
   return line ? <p className="mt-3 text-sm font-bold text-ink-soft">{line}</p> : null;
+}
+
+/**
+ * The child's name, asked once after the parent's sign-in when this device has none (lib/profile.ts `mm.name`) and a
+ * new child is to be opened on the account: it opens with this name, and the home bar shows it too.
+ */
+function NameAsk() {
+  const [name, setNameText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const ready = name.trim() !== "";
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!ready || busy) return;
+    setBusy(true);
+    await giveChildName(name);
+    setBusy(false);
+  };
+
+  return (
+    <form onSubmit={(event) => void submit(event)} className="mt-4 rounded-2xl border border-line bg-card px-3.5 py-3">
+      <label htmlFor="child-name" className="block font-extrabold">
+        {t("sync.nameTitle")}
+      </label>
+      <p className="mt-1 text-sm text-ink-soft">{t("sync.nameBody")}</p>
+      <input
+        id="child-name"
+        autoComplete="off"
+        autoCapitalize="words"
+        maxLength={NAME_MAX}
+        value={name}
+        onChange={(e) => setNameText(e.target.value)}
+        className="mt-3 h-13 w-full rounded-2xl border border-line bg-tone px-4 text-lg font-extrabold text-ink outline-none focus:border-accent"
+      />
+      <Button type="submit" size="md" className="mt-3 w-full" disabled={!ready || busy}>
+        {t("sync.nameSubmit")}
+      </Button>
+    </form>
+  );
 }
 
 /** Google's mark, untouched (its brand rules). */

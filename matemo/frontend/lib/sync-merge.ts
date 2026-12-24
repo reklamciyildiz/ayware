@@ -4,8 +4,9 @@
  *
  * The account keeps one document per child: every synced `mm.*` record as the raw string localStorage holds, and when
  * each was last written. A record written on two devices is settled by its time: the later write wins, a removed one
- * travels as `null`. Two kinds of records only ever grow, so both sides are kept instead: the star book (`mm.stars`,
- * best stars per level) and the games' best results (`mm.<game>.records`); a level's best is the higher of the two.
+ * travels as `null`. Three kinds of records only ever grow, so both sides are kept instead: the star book (`mm.stars`,
+ * best stars per level), the games' best results (`mm.<game>.records`) and the app's time (`mm.time`, per day); a
+ * level's best and a day's time are the higher of the two.
  */
 
 export interface SyncDoc {
@@ -58,7 +59,11 @@ export function toDoc(value: unknown): SyncDoc {
   return doc;
 }
 
-const isGrowing = (key: string) => key === "mm.stars" || key.endsWith(".records");
+/**
+ * The app's time (`mm.time`, lib/app-time.ts: `{ "YYYY-MM-DD": seconds }`) grows too: two devices of one child each
+ * counted their own time, so per day the larger stays (not the sum: the same device's day may arrive twice).
+ */
+const isGrowing = (key: string) => key === "mm.stars" || key === "mm.time" || key.endsWith(".records");
 
 function parseObject(raw: string | null): Record<string, unknown> | null {
   if (raw === null) return null;

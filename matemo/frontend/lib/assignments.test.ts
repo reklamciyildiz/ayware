@@ -3,6 +3,7 @@ import { assignmentRows, assignmentSummary, daysUntil, localDay, parseAssignment
 
 const a = (id: string, lessons: string[], dueOn: string | null, createdAt = "2026-12-01T10:00:00Z", note: string | null = null): Assignment => ({
   id,
+  from: "school",
   lessons,
   dueOn,
   note,
@@ -24,9 +25,15 @@ describe("reading the backend's answer", () => {
       ],
     });
     expect(list).toEqual([
-      { id: "1", lessons: ["g3-a", "g3-b"], dueOn: "2026-12-24", note: "Sayfa 12", createdAt: "2026-12-20T08:00:00Z" },
-      { id: "2", lessons: ["g3-c"], dueOn: null, note: null, createdAt: "" },
+      { id: "1", from: "school", lessons: ["g3-a", "g3-b"], dueOn: "2026-12-24", note: "Sayfa 12", createdAt: "2026-12-20T08:00:00Z" },
+      { id: "2", from: "school", lessons: ["g3-c"], dueOn: null, note: null, createdAt: "" },
     ]);
+  });
+
+  test("a child's list says who gave each (the parent's own, or the linked school's)", () => {
+    const list = parseAssignments({ assignments: [{ id: "p", from: "parent", lessons: ["g3-a"] }, { id: "s", from: "school", lessons: ["g3-b"] }] });
+    expect(list.map((x) => x.from)).toEqual(["parent", "school"]);
+    expect(assignmentRows(list, isKnown, () => false).map((r) => r.from).sort()).toEqual(["parent", "school"]);
   });
 
   test("anything else is no assignments", () => {

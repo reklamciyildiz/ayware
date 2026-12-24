@@ -1,4 +1,5 @@
 import learn from "./learn";
+import parent from "./parent";
 import privacy from "./privacy";
 
 /** Every text on screen. Keys are English; the app is Turkish first (it follows the Turkish school curriculum). */
@@ -229,6 +230,7 @@ const tr = {
   "assignments.dueOn": "Son gün {date}",
   "assignments.noDue": "Son günü yok",
   "assignments.teacherNote": "Öğretmenin notu",
+  "assignments.parentNote": "Velinin notu",
   "assignments.done": "Bitti",
   "assignments.empty": "Şu an ödevin yok.",
   "assignments.offline": "İnternet yok. Son baktığın liste görünüyor.",
@@ -263,6 +265,9 @@ const tr = {
   "sync.chooseBody": "Seçtiğin çocuğun yıldızları ve rekorları bu cihazdakilerle birleşir.",
   "sync.childGrade": "{grade}. sınıf",
   "sync.newChild": "Yeni çocuk olarak ekle",
+  "sync.nameTitle": "Bu cihazda oynayan çocuğun adı ne?",
+  "sync.nameBody": "Çocuk hesaba bu adla eklenir, ana sayfada da bu ad görünür.",
+  "sync.nameSubmit": "Devam et",
   "sync.working": "İlerleme hesaba bağlanıyor…",
   "sync.pupilSynced": "İlerlemen okul hesabında. Başka bir cihazda bu kartla girince orada da görünür.",
   "sync.synced": "{name} adlı çocuğun ilerlemesi hesapta. Başka bir cihazda bu hesapla girince orada da görünür.",
@@ -4599,6 +4604,7 @@ const tr = {
   "balloon.escapes": "{n} kaçan dalga",
 
   ...learn,
+  ...parent,
   ...privacy,
 } as const;
 

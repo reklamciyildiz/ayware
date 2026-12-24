@@ -6,6 +6,7 @@ import { clearAssignments } from "./assignments-store";
 import { AywareError, aywareFetch, type AywareChild, type AywareChildState } from "./ayware";
 import { t } from "./i18n";
 import { arrive, depart, notThePupils, type Stored } from "./sync-aside";
+import { NAME_MAX } from "./profile";
 import { isSynced, mergeDocs, toDoc, type SyncDoc } from "./sync-merge";
 import { readStored, watchWrites, writeStored, writeSynced } from "./storage";
 
@@ -56,6 +57,13 @@ function allLocal(): Record<string, string> {
   return out;
 }
 
+/** The account's child this device is tied to (its assignments are the ones Ödevlerim shows; lib/assignments-store.ts). */
+export const linkedChild = (): { uid: string; childId: string } | null => {
+  if (typeof window === "undefined") return null;
+  const link = readStoredSync().link;
+  return link ? { uid: link.uid, childId: link.childId } : null;
+};
+
 /** A school pupil holds this device (`AccountHost` starts the account for it even without the account's trace). */
 export const pupilOnDevice = () => typeof window !== "undefined" && !!readStoredSync().pupil;
 
@@ -69,7 +77,8 @@ function saveStoredSync(value: Stored) {
 
 // ---------- what the account page shows ----------
 
-export type SyncPhase = "off" | "choose" | "working" | "synced" | "offline";
+/** `name`: a new child is to be opened on the account and this device has no name for it: the page asks. */
+export type SyncPhase = "off" | "choose" | "name" | "working" | "synced" | "offline";
 
 export interface SyncView {
   phase: SyncPhase;
@@ -126,12 +135,14 @@ const parsed = <T>(raw: string | null | undefined, fallback: T): T => {
 
 const childPath = (id: string) => `/matemo/children/${encodeURIComponent(id)}`;
 
-/** The child's name and grade on this device, for a new child on the account. */
+/** The child's name and grade on this device; the name empty when the child hasn't written one. */
 function localChild(): { name: string; grade: number | null } {
   const name = parsed<string>(localStorage.getItem("mm.name"), "").trim().slice(0, 40);
   const grade = parsed<number | null>(localStorage.getItem("mm.grade"), null);
-  return { name: name || t("sync.unnamed"), grade: Number.isInteger(grade) ? grade : null };
+  return { name, grade: Number.isInteger(grade) ? grade : null };
 }
+
+const hasLocalName = () => localChild().name !== "";
 
 // ---------- meeting the account ----------
 
@@ -187,8 +198,10 @@ export async function syncNow(): Promise<void> {
       }
 
       const next = { ...link, version, syncedAt: Date.now() };
-      const profile = localChild();
-      // A pupil's name is the school's; only a parent renames a child (the backend refuses the rest).
+      const here = localChild();
+      // A pupil's name is the school's; only a parent renames a child (the backend refuses the rest). An empty name
+      // here renames nothing: the account's child keeps its own.
+      const profile = { name: here.name || link.childName, grade: here.grade };
       if (!before.pupil && (profile.name !== link.childName || profile.grade !== link.childGrade)) {
         await aywareFetch(childPath(link.childId), token, { method: "PATCH", body: JSON.stringify(profile) }).catch(() => {});
         next.childName = profile.name;
@@ -239,6 +252,8 @@ async function beginLink(): Promise<void> {
       // A pupil starting afresh on this device is called as the school knows it.
       if (!readStored<string>("mm.name", "").trim()) writeStored("mm.name", children[0].name.trim().slice(0, 24));
     } else if (children.length) show({ phase: "choose", children });
+    // A new child on the account is opened with the child's own name: asked first when this device has none.
+    else if (!hasLocalName()) show({ phase: "name", children: [] });
     else await linkTo(await createChild(token), user.uid);
   } catch (error) {
     console.warn("[sync] link failed", error);
@@ -249,10 +264,13 @@ async function beginLink(): Promise<void> {
 }
 
 async function createChild(token: string): Promise<AywareChild> {
-  return aywareFetch<AywareChild>("/matemo/children", token, { method: "POST", body: JSON.stringify(localChild()) });
+  const { name, grade } = localChild();
+  return aywareFetch<AywareChild>("/matemo/children", token, { method: "POST", body: JSON.stringify({ name: name || t("sync.unnamed"), grade }) });
 }
 
 async function linkTo(child: AywareChild, uid: string): Promise<void> {
+  // A device with no name takes the account's child's: it is that child playing here.
+  if (!hasLocalName() && child.name.trim()) writeStored("mm.name", child.name.trim().slice(0, NAME_MAX));
   const stored = readStoredSync();
   saveStoredSync({
     ...stored,
@@ -269,6 +287,7 @@ async function linkTo(child: AywareChild, uid: string): Promise<void> {
 export async function chooseChild(choice: AywareChild | "new"): Promise<void> {
   const user = currentAccount().user;
   if (!user || user.pupil) return;
+  if (choice === "new" && !hasLocalName()) return show({ phase: "name", children: [] });
   show({ phase: "working", children: [] });
   try {
     if (choice !== "new") return await linkTo(choice, user.uid);
@@ -281,9 +300,32 @@ export async function chooseChild(choice: AywareChild | "new"): Promise<void> {
   }
 }
 
+/**
+ * The answer to "what is the child's name?" (asked after a parent's sign-in when this device has none and a new child
+ * is to be opened on the account): the name goes on the device's profile and the account's child opens with it.
+ */
+export async function giveChildName(name: string): Promise<boolean> {
+  const user = currentAccount().user;
+  const clean = name.trim().replace(/\s+/g, " ").slice(0, NAME_MAX);
+  if (!user || user.pupil || !clean) return false;
+  writeStored("mm.name", clean);
+  show({ phase: "working", children: [] });
+  try {
+    const token = await accountToken();
+    if (!token) return false;
+    await linkTo(await createChild(token), user.uid);
+    return true;
+  } catch (error) {
+    console.warn("[sync] link failed", error);
+    show({ phase: "offline" });
+    return false;
+  }
+}
+
 /** After the account is deleted: the device keeps its progress and forgets the child. */
 export function forgetLink() {
   saveStoredSync({ times: readStoredSync().times });
+  clearAssignments();
   show(OFF);
 }
 
@@ -326,7 +368,7 @@ export async function saveBeforeSignOut(): Promise<boolean> {
 /** Meets the account again; a device whose first tie failed (no connection, server down) tries the tie again. */
 function refresh() {
   const user = currentAccount().user;
-  if (!user || view.phase === "choose") return;
+  if (!user || view.phase === "choose" || view.phase === "name") return;
   if (readStoredSync().link?.uid === user.uid) syncSoon(0);
   else void beginLink();
 }
@@ -356,7 +398,8 @@ export function startSync(): void {
     // Whoever holds the device now, a pupil who isn't them has left: before anything else (the tie, a new pupil).
     const holder = readStoredSync().pupil;
     if (holder && holder !== user?.uid) pupilLeaves();
-    if (!user?.pupil) clearAssignments();
+    // The kept assignments are only ever the signed-in account's (lib/assignments-store.ts).
+    clearAssignments(user?.uid);
     if (user?.pupil && readStoredSync().pupil !== user.uid) pupilArrives(user.uid);
     if ((user?.uid ?? null) === uid) return;
     uid = user?.uid ?? null;

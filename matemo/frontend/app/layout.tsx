@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AccountHost } from "@/components/AccountHost";
+import { AppTimeHost } from "@/components/AppTimeHost";
 import { AudioHost } from "@/components/AudioHost";
 import { BackTracker } from "@/components/BackTracker";
 import { LaunchSplash } from "@/components/LaunchSplash";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PremiumHost />
         <ReminderHost />
         <AccountHost />
+        <AppTimeHost />
         <OtaUpdater />
       </body>
     </html>
