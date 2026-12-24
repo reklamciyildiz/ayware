@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "@/lib/i18n";
 import { Meter } from "@/components/ui";
+import { appTime, dayBefore } from "@/lib/app-time";
 import { fmtNumber, backend } from "../purchases/shared";
 import { schoolPath } from "./shared";
 
@@ -34,6 +35,10 @@ export interface ProgressSummary {
   focus: Record<string, number>;
   days: string[];
   lastActiveAt: number | null;
+  /** Seconds the app was open and in front, every day kept; null (or missing, older saves) when not known. */
+  appSeconds?: number | null;
+  /** The same by day (`YYYY-MM-DD`). */
+  timeByDay?: Record<string, number> | null;
 }
 
 export interface PupilProgress {
@@ -57,14 +62,8 @@ export function useProgress(id: string) {
 
 // ---------- reading a summary ----------
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const dayKey = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
 /** The day `back` days before today, as the app writes days (the child's own calendar day). */
-export function dayBack(back: number, now = new Date()): string {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
-  return dayKey(d);
-}
+export const dayBack = dayBefore;
 
 /** Days played among the last `n` (today included). */
 export function playedWithin(summary: ProgressSummary | undefined, n: number, now = new Date()): number {
@@ -120,13 +119,36 @@ export function useGameName() {
 
 // ---------- a pupil's progress, in the side panel ----------
 
-function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
+function Figure({ label, value, note, quiet, compact }: { label: string; value: string; note?: string; quiet?: boolean; compact?: boolean }) {
   return (
-    <div className="min-w-0 bg-app-surface px-4 py-3">
+    <div className={`min-w-0 bg-app-surface py-3 ${compact ? "px-3" : "px-4"}`}>
       <dt className="truncate text-xs font-bold text-app-muted">{label}</dt>
-      <dd className="mt-1 truncate text-xl font-black leading-none tracking-tight text-app-text tabular-nums">{value}</dd>
+      <dd
+        className={`mt-1 truncate leading-none tracking-tight tabular-nums ${quiet ? "text-sm font-bold text-app-muted" : compact ? "text-base font-black text-app-text" : "text-xl font-black text-app-text"}`}
+      >
+        {value}
+      </dd>
       {note && <p className="mt-1 truncate text-xs text-app-muted">{note}</p>}
     </div>
+  );
+}
+
+/** Time in Matemo (the app open and in front): today, the last seven days, all of it; "henüz yok" until known. */
+function AppTimeFigures({ summary }: { summary: ProgressSummary | undefined }) {
+  const t = useTranslations("schools");
+  const time = appTime(summary);
+  const figure = (label: string, seconds: number | null) => (
+    <Figure label={label} value={seconds === null ? t("progress.appTime.notYet") : fmtDuration(seconds)} quiet={seconds === null} compact />
+  );
+  return (
+    <section>
+      <h3 className="mb-1 text-xs font-bold text-app-muted">{t("progress.appTime.title")}</h3>
+      <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-app-border bg-app-border">
+        {figure(t("progress.appTime.today"), time.today)}
+        {figure(t("progress.appTime.week"), time.week)}
+        {figure(t("progress.appTime.total"), time.total)}
+      </dl>
+    </section>
   );
 }
 
@@ -158,9 +180,12 @@ export function PupilProgressView({ summary }: { summary: ProgressSummary | unde
 
   if (!hasPlayed(summary)) {
     return (
-      <div className="rounded-xl border border-app-border bg-app-surface px-4 py-3">
-        <p className="text-sm font-bold text-app-text">{t("progress.none")}</p>
-        <p className="mt-1 text-xs leading-relaxed text-app-muted">{t("progress.noneNote")}</p>
+      <div className="space-y-5">
+        <div className="rounded-xl border border-app-border bg-app-surface px-4 py-3">
+          <p className="text-sm font-bold text-app-text">{t("progress.none")}</p>
+          <p className="mt-1 text-xs leading-relaxed text-app-muted">{t("progress.noneNote")}</p>
+        </div>
+        <AppTimeFigures summary={summary} />
       </div>
     );
   }
@@ -184,6 +209,8 @@ export function PupilProgressView({ summary }: { summary: ProgressSummary | unde
         />
         <Figure label={t("progress.time")} value={fmtDuration(summary.seconds)} note={t("progress.runs", { n: summary.runs })} />
       </dl>
+
+      <AppTimeFigures summary={summary} />
 
       <Weeks summary={summary} />
 

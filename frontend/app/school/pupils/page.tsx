@@ -38,7 +38,8 @@ import {
   type SchoolClass,
   type SchoolDetail,
 } from "../shared";
-import { PupilProgressView, playedWithin, topFocus, useFocusName, useProgress, type ProgressSummary } from "../progress";
+import { PupilProgressView, fmtDuration, playedWithin, topFocus, useFocusName, useProgress, type ProgressSummary } from "../progress";
+import { appTime } from "@/lib/app-time";
 
 /*
  * A school's pupils: filtered by class, opened in the side panel (`&pupil=`). Adding is pasting the class list, one
@@ -239,10 +240,11 @@ function downloadReport(
   focusName: (focus: string) => string,
 ) {
   const cell = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
-  const head = ["name", "username", "class", "lastSignIn", "week", "stars", "lessons", "accuracy", "runs", "minutes", "focus"].map((k) => t(`progress.csv.${k}`));
+  const head = ["name", "username", "class", "lastSignIn", "week", "stars", "lessons", "accuracy", "runs", "minutes", "appTime", "focus"].map((k) => t(`progress.csv.${k}`));
   const rows = pupils.map((p) => {
     const s = progress?.get(p.id);
     const focus = topFocus(s);
+    const appTotal = appTime(s).total;
     return [
       p.name,
       p.username,
@@ -254,6 +256,7 @@ function downloadReport(
       s?.accuracy ?? "",
       s?.runs ?? "",
       s ? Math.round(s.seconds / 60) : "",
+      appTotal === null ? t("progress.appTime.notYet") : fmtDuration(appTotal),
       focus ? focusName(focus) : "",
     ];
   });
@@ -263,7 +266,8 @@ function downloadReport(
   link.href = url;
   link.download = `${school.school.name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-ilerleme.csv`;
   link.click();
-  URL.revokeObjectURL(url);
+  // Freed a moment later: Safari drops the download when the address goes in the same turn.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function PupilPanel({

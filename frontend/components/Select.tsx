@@ -132,7 +132,8 @@ export function Select({ value, defaultValue, onChange, children, className, lis
             (list.find((el) => el.getAttribute("aria-selected") === "true") ?? list[0])?.focus();
           }}
           className={cn(
-            "z-[3000] min-w-[max(10rem,var(--radix-popover-trigger-width))] max-w-[min(26rem,calc(100vw-1rem))] rounded-xl border border-app-border bg-app-surface p-1 text-app-text shadow-xl outline-none",
+            // Above the windows (`Modal`, z 6000) and the side panel: a select inside one opens over it.
+            "z-[7000] min-w-[max(10rem,var(--radix-popover-trigger-width))] max-w-[min(26rem,calc(100vw-1rem))] rounded-xl border border-app-border bg-app-surface p-1 text-app-text shadow-xl outline-none",
             listClassName,
           )}
         >

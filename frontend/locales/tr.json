@@ -418,6 +418,13 @@
       "noneNote": "Öğrenci uygulamaya girip oynayınca ilerlemesi burada görünür.",
       "report": "Rapor indir",
       "schoolFocus": "Takılınan konular",
+      "appTime": {
+        "title": "Matemo'da geçen süre",
+        "today": "Bugün",
+        "week": "Son 7 gün",
+        "total": "Toplam",
+        "notYet": "henüz yok"
+      },
       "csv": {
         "name": "Ad",
         "username": "Kullanıcı adı",
@@ -428,7 +435,8 @@
         "lessons": "Biten ders",
         "accuracy": "Ders doğruluğu (%)",
         "runs": "Oyun turu",
-        "minutes": "Süre (dk)",
+        "minutes": "Oyun süresi (dk)",
+        "appTime": "Matemo'da toplam süre",
         "focus": "En çok takıldığı konu"
       },
       "focusNames": {

@@ -97,7 +97,7 @@ function AssignmentsPage() {
         )
       }
     >
-      {assignments.isPending || !d ? (
+      {assignments.isPending || pupils.isPending || !d ? (
         <SkeletonRows />
       ) : assignments.error ? (
         <Empty title={errorText(assignments.error)} />
