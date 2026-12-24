@@ -34,9 +34,17 @@ export interface ProgressSummary {
   days: string[];
   /** The last time anything was written, ms. */
   lastActiveAt: number | null;
+  /**
+   * Seconds the app was open and in front, over every day the device kept (`mm.time`). Not the same as `seconds`
+   * (time inside games). Null when the device keeps no such record (an app from before it).
+   */
+  appSeconds: number | null;
+  /** The same by day (`YYYY-MM-DD`, the child's day): the newest 90 days with time. Null like `appSeconds`. */
+  timeByDay: Record<string, number> | null;
 }
 
 const MAX_DAYS = 90;
+const DAY_SECONDS = 24 * 60 * 60;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
@@ -122,6 +130,8 @@ export function summarize(doc: unknown): ProgressSummary {
     if (t > 0 && (lastActiveAt === null || t > lastActiveAt)) lastActiveAt = t;
   }
 
+  const appTime = readAppTime(read(values, "mm.time"));
+
   return {
     format: 1,
     grade: Number.isInteger(grade) && (grade as number) >= 1 && (grade as number) <= 8 ? (grade as number) : null,
@@ -136,5 +146,57 @@ export function summarize(doc: unknown): ProgressSummary {
     focus,
     days: days.slice(0, MAX_DAYS),
     lastActiveAt,
+    appSeconds: appTime?.total ?? null,
+    timeByDay: appTime?.byDay ?? null,
   };
+}
+
+/** A real calendar day written `YYYY-MM-DD`. */
+function isDay(day: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+  const date = new Date(`${day}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
+}
+
+/**
+ * `mm.time` is `{ "YYYY-MM-DD": seconds }`: how long the app was open and in front that day. A day that is not a
+ * date, a value that is not a number, below zero or above a whole day is left out. Null when there is no record.
+ */
+function readAppTime(record: unknown): { total: number; byDay: Record<string, number> } | null {
+  if (!isRecord(record)) return null;
+  const days: [string, number][] = [];
+  for (const [day, value] of Object.entries(record)) {
+    if (!isDay(day) || typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > DAY_SECONDS) continue;
+    const seconds = Math.round(value);
+    if (seconds > 0) days.push([day, seconds]);
+  }
+  days.sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  const total = days.reduce((sum, [, seconds]) => sum + seconds, 0);
+  return { total, byDay: Object.fromEntries(days.slice(0, MAX_DAYS)) };
+}
+
+/**
+ * A stored summary as it is handed out, or null when there is none. Summaries saved before the app time was read
+ * have no `appSeconds` and `timeByDay`; they come out null, as for a device that keeps no time.
+ */
+export function storedSummary(value: unknown): ProgressSummary | null {
+  if (!isRecord(value) || value.format !== 1) return null;
+  const summary = value as unknown as ProgressSummary;
+  return {
+    ...summary,
+    appSeconds: typeof summary.appSeconds === "number" ? summary.appSeconds : null,
+    timeByDay: isRecord(summary.timeByDay) ? summary.timeByDay : null,
+  };
+}
+
+/**
+ * A child's saved progress out of its joined `child_states` row (one row, a one-item list, or nothing): the summary
+ * and when it was saved, both null when the child has no save yet (or the save holds no summary).
+ */
+export function savedProgress(joined: unknown): { summary: ProgressSummary | null; updatedAt: string | null } {
+  const row = Array.isArray(joined) ? joined[0] : joined;
+  if (!isRecord(row)) return { summary: null, updatedAt: null };
+  const summary = storedSummary(row.summary);
+  const updatedAt = typeof row.updated_at === "string" ? row.updated_at : null;
+  return summary && updatedAt ? { summary, updatedAt } : { summary: null, updatedAt: null };
 }

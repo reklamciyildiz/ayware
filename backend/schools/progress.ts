@@ -1,5 +1,5 @@
 import { api } from "encore.dev/api";
-import type { ProgressSummary } from "../lib/progress-summary";
+import { type ProgressSummary, savedProgress } from "../lib/progress-summary";
 import { failed, matemoDb, schoolsDb } from "./db";
 import { access } from "./model";
 
@@ -23,11 +23,8 @@ interface ProgressList {
 
 interface StateRow {
   user_id: string;
-  child_states: { summary: unknown; updated_at: string } | { summary: unknown; updated_at: string }[] | null;
+  child_states: unknown;
 }
-
-const isSummary = (value: unknown): value is ProgressSummary =>
-  value !== null && typeof value === "object" && (value as { format?: unknown }).format === 1;
 
 export const listProgress = api(
   { expose: true, auth: true, method: "GET", path: "/schools/:id/progress" },
@@ -45,8 +42,8 @@ export const listProgress = api(
         .in("user_id", ids.slice(i, i + 100));
       if (stateError) failed("read_progress", stateError);
       for (const row of data as unknown as StateRow[]) {
-        const state = Array.isArray(row.child_states) ? row.child_states[0] : row.child_states;
-        if (state && isSummary(state.summary)) out.push({ pupilId: row.user_id, savedAt: state.updated_at, summary: state.summary });
+        const { summary, updatedAt } = savedProgress(row.child_states);
+        if (summary && updatedAt) out.push({ pupilId: row.user_id, savedAt: updatedAt, summary });
       }
     }
     return { pupils: out };
