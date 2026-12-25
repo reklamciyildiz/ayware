@@ -16,7 +16,7 @@ import { IdTokenError } from "./id-token";
  * `SPEYS_API=local` in the environment asks Speys' own `bun run dev` (port 8000) instead; the apps' `NEXT_PUBLIC_SPEYS_API`
  * must then say the same.
  */
-export const SPEYS_API_CLOUD = "https://staging-mini-apps-center-8u7i.encr.app";
+export const SPEYS_API_CLOUD = "https://api.speys.app";
 export const SPEYS_API_LOCAL = "http://localhost:8000";
 
 /** Our client at Speys, and where Speys may send the code back (the same list Speys keeps for it). */

@@ -18,7 +18,7 @@ import { CapacitorUpdater, type BundleInfo } from "@capgo/capacitor-updater";
  * The plugin must be in the store build: without it the first update can only come through the store.
  */
 /** Speys' backend, where the bundles are listed (`scripts/ota.ts` passes the same one to the build). */
-const API = process.env.NEXT_PUBLIC_SPEYS_API || "https://staging-mini-apps-center-8u7i.encr.app";
+const API = process.env.NEXT_PUBLIC_SPEYS_API || "https://api.speys.app";
 /** The build this app was compiled as (`next.config.ts`, from `android/app/build.gradle`). */
 const BUILTIN_BUILD = Number(process.env.NEXT_PUBLIC_MM_BUILD || 0);
 const BUILTIN_VERSION = process.env.NEXT_PUBLIC_MM_VERSION || "";

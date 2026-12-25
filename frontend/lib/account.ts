@@ -20,7 +20,7 @@ import { firebaseConfig } from "./firebase-config";
  */
 const SPEYS_API = (
   process.env.NEXT_PUBLIC_SPEYS_API ||
-  "https://staging-mini-apps-center-8u7i.encr.app"
+  "https://api.speys.app"
 ).replace(/\/$/, "");
 /** Our client at Speys (`speys/backend/assistant/oauth.ts` → `SIGN_IN_CLIENTS`) and at Ayware (`backend/lib/speys.ts`). */
 const SPEYS_CLIENT = "ayware-panel";

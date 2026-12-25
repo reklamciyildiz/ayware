@@ -49,8 +49,8 @@ const PREFIX = "matematik/";
  * went out in an OTA and the Semt app showed no places: a phone has no backend on localhost).
  */
 const PHONE_API = /\/\/(localhost|127\.0\.0\.1)\b/.test(process.env.NEXT_PUBLIC_SPEYS_API ?? "")
-  ? "https://staging-mini-apps-center-8u7i.encr.app"
-  : process.env.NEXT_PUBLIC_SPEYS_API || "https://staging-mini-apps-center-8u7i.encr.app";
+  ? "https://api.speys.app"
+  : process.env.NEXT_PUBLIC_SPEYS_API || "https://api.speys.app";
 const API = PHONE_API;
 
 const args = process.argv.slice(2);

@@ -48,7 +48,7 @@ export const WEB_STATE_PREFIX = "web.";
  */
 const SPEYS_API = (
   process.env.NEXT_PUBLIC_SPEYS_API ||
-  "https://staging-mini-apps-center-8u7i.encr.app"
+  "https://api.speys.app"
 ).replace(/\/$/, "");
 /** Our client at Speys (`speys/backend/assistant/oauth.ts` → `SIGN_IN_CLIENTS`). */
 const SPEYS_CLIENT = "matemo";
